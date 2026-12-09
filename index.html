@@ -122,6 +122,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .sh{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;font-size:18px}
 .sh .link{justify-self:start;font-size:16px;color:var(--tx)}
 .st{font-size:13px;color:var(--mut);padding:12px 14px 0}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.hdr b{font-size:19px}
+.xclose{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:var(--chip);color:var(--tx);display:grid;place-items:center}
+.xclose .li{width:26px;height:26px;stroke-width:2.4}
 .sg{background:var(--card);border-radius:16px;overflow:hidden}
 .sr{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:8px 14px;border:0;background:none;color:var(--tx);font:inherit;text-align:left}
 .sr+.sr{border-top:1px solid var(--bd)}
@@ -1012,7 +1016,7 @@ function lineChart(rows,u){
 }
 function scrollCharts(){Array.prototype.forEach.call(document.querySelectorAll(".cw"),function(c){c.scrollLeft=c.scrollWidth})}
 function histModal(){
-  sheet.innerHTML='<b style="font-size:19px">Storico pesi</b><div style="position:sticky;top:0;z-index:2;background:var(--bg);display:grid;gap:8px"><button class="link" id="hx">✕ Chiudi</button><input id="hq" type="search" placeholder="Cerca esercizio"></div><div id="hres"></div>';
+  sheet.innerHTML='<div style="position:sticky;top:0;z-index:2;background:var(--bg);display:grid;gap:8px"><div class="hdr"><b>Storico pesi</b><button class="xclose" id="hx" aria-label="Chiudi"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div><input id="hq" type="search" placeholder="Cerca esercizio"></div><div id="hres"></div>';
   modal.classList.add("show","page");document.getElementById("hx").onclick=closeM;
   var hq=document.getElementById("hq"),hr=document.getElementById("hres");
   function list(){
