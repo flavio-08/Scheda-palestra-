@@ -344,12 +344,15 @@ function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp
 function day(){return S.days[S.cur]||S.days[0]}
 function weekStart(iso){var p=iso.split("-"),d=new Date(+p[0],+p[1]-1,+p[2]);d.setDate(d.getDate()-(d.getDay()+6)%7);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function suggestedDay(){
-  var last="",idx=0;
-  S.days.forEach(function(d,i){d.ex.forEach(function(e){allVariants(e).forEach(function(v){v.h.forEach(function(x){if(x.d>last||(x.d===last&&i>idx)){last=x.d;idx=i}})})})});
+  var last="",idx=0,doneThisWeek={},t=today(),ws=weekStart(t);
+  S.days.forEach(function(d,i){d.ex.forEach(function(e){allVariants(e).forEach(function(v){v.h.forEach(function(x){if(x.d>last||(x.d===last&&i>idx)){last=x.d;idx=i}if(weekStart(x.d)===ws)doneThisWeek[i]=true})})})});
   if(!last)return 0;
-  var t=today();
   if(last===t)return idx;
-  if(weekStart(last)!==weekStart(t))return 0;
+  if(weekStart(last)!==ws)return 0;
+  for(var offset=1;offset<=S.days.length;offset++){
+    var cand=(idx+offset)%S.days.length;
+    if(!doneThisWeek[cand])return cand;
+  }
   return idx+1<S.days.length?idx+1:0;
 }
 
