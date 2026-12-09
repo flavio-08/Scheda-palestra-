@@ -44,8 +44,24 @@ h1{margin:0;font-size:clamp(22px,3vw,28px);letter-spacing:-.3px}
 .meta{color:var(--mut);font-size:14px}
 .link{background:none;border:0;color:var(--ac);font-size:14px;font-weight:700;padding:6px 0}
 .list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));align-items:start;gap:14px;max-width:1180px;margin:0 auto;padding:10px 14px 28px}
-.card{background:var(--card);border-radius:20px;padding:14px;box-shadow:var(--sh);border:1px solid var(--bd);transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
+
+/* Card e carosello varianti (swipe a destra) */
+.card{background:var(--card);border-radius:20px;box-shadow:var(--sh);border:1px solid var(--bd);transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease;overflow:hidden}
 .card:focus-within{border-color:var(--ac)}
+.vbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px 6px;border-bottom:1px solid var(--bd);background:color-mix(in srgb,var(--chip) 55%,transparent);font-size:12px}
+.vbar-lbl{font-weight:800;color:var(--mut);display:flex;align-items:center;gap:6px}
+.vbar-lbl .vbadge{background:var(--ac);color:#fff;border-radius:6px;padding:1px 6px;font-size:10px;text-transform:uppercase;letter-spacing:.03em}
+.vbar-lbl .vbadge.ok{background:var(--ok)}
+.vdots{display:flex;align-items:center;gap:5px}
+.vdot{border:0;padding:0;width:7px;height:7px;border-radius:99px;background:var(--bd);transition:width .18s,background .18s}
+.vdot.on{width:18px;background:var(--ac)}
+.vdot.add{width:16px;height:16px;border-radius:50%;background:var(--chip);color:var(--ac);font-size:12px;font-weight:900;display:grid;place-items:center;line-height:1}
+.vtrack{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;align-items:stretch}
+.vtrack::-webkit-scrollbar{display:none}
+.vslide{flex:0 0 100%;width:100%;scroll-snap-align:start;scroll-snap-stop:always;padding:14px;min-width:0}
+.vslide.vadd{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:10px;min-height:210px;background:color-mix(in srgb,var(--chip) 35%,transparent)}
+.vadd-ic{width:52px;height:52px;border-radius:16px;background:color-mix(in srgb,var(--ac) 14%,transparent);color:var(--ac);display:grid;place-items:center;font-size:28px;font-weight:800}
+
 .head{display:flex;gap:8px;align-items:center}
 .ic{position:relative;flex:none;width:58px;height:58px;border-radius:17px;background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--c);display:grid;place-items:center;border:0;padding:0;overflow:hidden}
 .ic svg{width:40px;height:40px}
@@ -61,11 +77,16 @@ h1{margin:0;font-size:clamp(22px,3vw,28px);letter-spacing:-.3px}
 .last{font-size:13px;color:var(--mut);margin:12px 0 10px}
 .up{color:var(--ok);font-weight:800}.down{color:var(--bad);font-weight:800}
 .row{display:flex;gap:8px;align-items:center}
-.step{flex:none;width:44px;height:48px;border-radius:14px;border:0;background:var(--chip);color:var(--tx);font-size:24px;font-weight:800}
+.ctrl-box{display:flex;gap:8px;align-items:stretch;margin-top:8px}
+.ctrl-stack{display:grid;gap:6px;flex:1;min-width:0}
+.ctrl-group{display:flex;gap:5px;align-items:center}
+.step{flex:none;width:38px;height:40px;border-radius:12px;border:0;background:var(--chip);color:var(--tx);font-size:21px;font-weight:800;line-height:1}
 input,textarea{width:100%;min-height:44px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:12px;padding:11px;font:inherit}
-.w{text-align:center;font-size:24px;font-weight:900;height:48px;padding:0;min-width:0}
-.kg{font-size:13px;color:var(--mut);margin-left:-2px}
-.btn{border:0;border-radius:14px;background:linear-gradient(135deg,var(--ac),var(--ac2));color:var(--acx);font-weight:800;font-size:15px;padding:0 18px;height:48px;white-space:nowrap;transition:filter .15s ease,transform .15s ease}
+.w{text-align:center;font-size:19px;font-weight:900;height:40px;min-height:40px;width:66px;flex:none;padding:0 2px}
+.rval{display:inline-grid;place-items:center;text-align:center;font-size:19px;font-weight:900;height:40px;width:66px;flex:none;border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:12px;padding:0 2px}
+.kg{font-size:12px;color:var(--mut);min-width:26px;font-weight:700}
+.btn{border:0;border-radius:14px;background:linear-gradient(135deg,var(--ac),var(--ac2));color:var(--acx);font-weight:800;font-size:15px;padding:0 16px;height:48px;white-space:nowrap;transition:filter .15s ease,transform .15s ease}
+.ctrl-box .btn{height:auto;min-height:86px;padding:0 14px}
 .btn.sec{background:var(--chip);color:var(--tx)}
 .btn.del{background:var(--bad);color:#fff}
 .btn.ok{background:var(--ok)}
@@ -100,7 +121,7 @@ body.timing .timer{display:flex}
 button:active{transform:scale(.97)}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 
-/* Andamento (prima: stile inline + !important) */
+/* Andamento */
 #andamento{display:block;width:calc(100% - 28px);max-width:1152px;margin:14px auto 0;padding:16px;border-radius:18px;text-align:left;font:inherit;font-weight:800;color:var(--tx)}
 #andamento:hover{border-color:var(--ac)}
 /* Filtri Da fare / Completati / Tutti */
@@ -138,7 +159,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 
 /* Responsive */
 @media(min-width:900px){body{padding-bottom:48px}.fab{right:max(24px,calc((100vw - 1180px)/2));bottom:24px}.timer{max-width:600px;left:auto;right:max(24px,calc((100vw - 1180px)/2))}.sheet{border-radius:24px;align-self:center;max-height:min(88vh,900px)}.modal{align-items:center;padding:20px}}
-@media(max-width:600px){header{margin:8px 10px 0;padding:17px;border-radius:20px}.tabs{padding-left:10px;padding-right:10px}.dayrow{padding-left:14px;padding-right:14px}.list{padding-left:10px;padding-right:10px;gap:10px}.filters{padding-left:10px;padding-right:10px}.card{padding:12px}.name{font-size:16px}.step{width:40px}.btn{padding:0 13px}.sheet{padding-left:14px;padding-right:14px}}
+@media(max-width:600px){header{margin:8px 10px 0;padding:17px;border-radius:20px}.tabs{padding-left:10px;padding-right:10px}.dayrow{padding-left:14px;padding-right:14px}.list{padding-left:10px;padding-right:10px;gap:10px}.filters{padding-left:10px;padding-right:10px}.vslide{padding:12px}.name{font-size:16px}.step{width:34px;height:38px;font-size:19px}.w,.rval{width:54px;height:38px;font-size:17px}.ctrl-box .btn{min-height:82px;padding:0 11px;font-size:14px}.sheet{padding-left:14px;padding-right:14px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 </style>
 
@@ -153,7 +174,6 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 <div class="list" id="list"></div>
 <div class="foot" hidden>
   <div class="row" style="gap:16px;flex-wrap:wrap"><button class="link" id="bkfile">Salva su file</button><button class="link" id="bkload">Ripristina da file</button></div>
-  
   <div id="bkmsg" class="meta" style="margin-top:6px"></div>
   <input type="file" id="bkpick" accept=".json,application/json,text/plain" hidden>
 </div>
@@ -165,36 +185,74 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 <script>
 var KEY="scheda-base-v1";
 var S=null;
-/* Unico punto di accesso al localStorage (lettura, scrittura, rimozione): niente try/catch sparsi */
 var LS={
   get:function(k,d){try{var v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},
   set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}},
   del:function(k){try{localStorage.removeItem(k)}catch(e){}}
 };
-/* Stato solo di interfaccia (non va nel backup): riordino, serie selezionata, sezioni aperte, modalità esercizio, foto in corso */
-var UI={ro:false,filter:"todo",sel:{},hist:{},note:{},mode:null,photoFor:null};
-/* Dato del dispositivo: ultimo salvataggio su file. La playlist invece vive solo in S.music */
+/* UI.vslide tiene traccia della variante attiva (indice slide) per ogni card principale */
+var UI={ro:false,filter:"todo",sel:{},hist:{},note:{},mode:null,photoFor:null,vslide:{}};
 var DEV={lastFile:+LS.get("scheda-lastfile",0)||0};
 function setLastFile(v){DEV.lastFile=v;idb("readwrite",function(st){return st.put(v,"scheda-lastfile")}).then(function(){LS.del("scheda-lastfile")}).catch(function(){})}
 function uid(){return Math.random().toString(36).slice(2,9)}
-function ex(n,s,r,w,rest){return {id:uid(),name:n,sets:s,reps:r,w:w,rest:rest,note:"",img:"",h:[]}}
-/* Rende valida e completa la scheda caricata (da localStorage o da file di backup) */
+function ex(n,s,r,w,rest){return {id:uid(),name:n,sets:s,reps:r,w:w,rest:rest,note:"",img:"",h:[],vars:[]}}
+
+/* Normalizza esercizio e le sue eventuali varianti */
+function normEx(e){
+  if(e.rest===undefined||e.rest===null)e.rest=90;
+  if(e.img===undefined)e.img="";
+  if(!e.h)e.h=[];
+  if(!Array.isArray(e.vars))e.vars=[];
+  e.vars.forEach(function(v){
+    if(!v.id)v.id=uid();
+    if(v.rest===undefined||v.rest===null)v.rest=90;
+    if(v.img===undefined)v.img="";
+    if(!v.h)v.h=[];
+  });
+}
 function normalize(){
-  S.days.forEach(function(d){d.ex.forEach(function(e){if(e.rest===undefined||e.rest===null)e.rest=90;if(e.img===undefined)e.img="";if(!e.h)e.h=[]})});
+  S.days.forEach(function(d){d.ex.forEach(normEx)});
   if(S.theme&&(S.theme.photo||S.theme.mode==="photo")){delete S.theme.photo;if(S.theme.mode==="photo")S.theme.mode="auto"}
   if(!S.days[S.cur])S.cur=0;
 }
-/* IndexedDB "la-mia-scheda": archivio "kv" (scheda e ultimo backup) e archivio "photos" (le foto come file) */
+
+/* Helper per accedere all'esercizio principale e a tutte le sue varianti */
+function allVariants(root){return [root].concat(root.vars||[])}
+function findSlot(id){
+  var d=day();
+  for(var i=0;i<d.ex.length;i++){
+    var root=d.ex[i];
+    if(root.id===id)return {root:root,item:root,vIdx:-1};
+    var vs=root.vars||[];
+    for(var j=0;j<vs.length;j++){
+      if(vs[j].id===id)return {root:root,item:vs[j],vIdx:j};
+    }
+  }
+  return null;
+}
+function findEx(id){var s=findSlot(id);return s?s.item:null}
+function findRoot(id){var s=findSlot(id);return s?s.root:null}
+
+/* Restituisce l'esercizio/variante svolta oggi su questa card (se presente) */
+function doneItemToday(root){
+  var t=today(),all=allVariants(root);
+  for(var i=0;i<all.length;i++){
+    var it=all[i];
+    if(it.h.length>0&&it.h[it.h.length-1].d===t)return it;
+  }
+  return null;
+}
+function isDone(root){return !!doneItemToday(root)}
+
+/* IndexedDB */
 function idb(mode,fn,store){store=store||"kv";return new Promise(function(ok,ko){var o=indexedDB.open("la-mia-scheda",2);o.onupgradeneeded=function(){var db=o.result;["kv","photos"].forEach(function(n){if(!db.objectStoreNames.contains(n))db.createObjectStore(n)})};o.onerror=function(){ko(o.error)};o.onsuccess=function(){var db=o.result,t=db.transaction(store,mode),q=fn(t.objectStore(store));t.oncomplete=function(){db.close();ok(q.result)};t.onabort=t.onerror=function(){db.close();ko(t.error)}}})}
 
-/* FOTO. Le immagini stanno come file (Blob) nell'archivio "photos"; nella scheda resta solo un riferimento (e.img).
-   Un valore "data:..." è una foto del vecchio formato: continua a funzionare e viene convertita all'avvio (migratePhotos). */
-var PH={},PH_OK=false;   /* PH: riferimento -> indirizzo temporaneo per mostrare la foto; PH_OK: archivio letto correttamente */
+/* FOTO */
+var PH={},PH_OK=false;
 function isData(v){return typeof v==="string"&&v.slice(0,5)==="data:"}
 function photoUrl(ref){return !ref?"":isData(ref)?ref:(PH[ref]||"")}
 function dataToBlob(u){var m=/^data:([^;,]*)(;base64)?,([\s\S]*)$/.exec(u),bin=atob(m[3]),a=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:m[1]||"image/jpeg"})}
 function blobToData(b){return new Promise(function(ok){var r=new FileReader();r.onload=function(){ok(r.result)};r.onerror=function(){ok("")};r.readAsDataURL(b)})}
-/* Salva un file e restituisce il riferimento (null se non riesce: chi chiama ripiega sul vecchio formato, senza perdere la foto) */
 function storePhoto(blob){
   var id="ph"+Date.now().toString(36)+uid();
   return idb("readwrite",function(st){return st.put(blob,id)},"photos").then(function(){PH[id]=URL.createObjectURL(blob);return id}).catch(function(){return null});
@@ -214,21 +272,18 @@ function loadPhotos(){
   }).catch(function(){});
 }
 function photoUsed(ref){
-  return S.days.some(function(d){return d.ex.some(function(e){return e.img===ref})});
+  return S.days.some(function(d){return d.ex.some(function(e){return allVariants(e).some(function(v){return v.img===ref})})});
 }
 function dropStored(ref){
   idb("readwrite",function(st){return st.delete(ref)},"photos").catch(function(){});
   if(PH[ref]){URL.revokeObjectURL(PH[ref]);delete PH[ref]}
 }
-/* Elimina una foto che nessuno usa più (chiamata dopo aver cambiato il riferimento) */
 function dropPhoto(ref){if(ref&&!isData(ref)&&!photoUsed(ref))dropStored(ref)}
 function clearImg(e){var o=e.img;e.img="";dropPhoto(o)}
-/* Pulizia generale: toglie dall'archivio le foto non più collegate a niente (dopo eliminazioni, ripristini e all'avvio) */
 function gcPhotos(){
   if(!PH_OK)return;
   idb("readonly",function(st){return st.getAllKeys()},"photos").then(function(keys){keys.forEach(function(k){if(!photoUsed(k))dropStored(k)})}).catch(function(){});
 }
-/* Converte le foto "data:" di una scheda in file dell'archivio. Prima salva il file, poi cambia il riferimento: mai foto perse */
 function packPhotos(o){
   var jobs=[],changed=false;
   function pack(h,k){
@@ -236,31 +291,27 @@ function packPhotos(o){
     var b;try{b=dataToBlob(h[k])}catch(e){return}
     jobs.push(storePhoto(b).then(function(id){if(id){h[k]=id;changed=true}}));
   }
-  (o.days||[]).forEach(function(d){(d.ex||[]).forEach(function(e){pack(e,"img")})});
+  (o.days||[]).forEach(function(d){(d.ex||[]).forEach(function(e){allVariants(e).forEach(function(v){pack(v,"img")})})});
   return Promise.all(jobs).then(function(){return changed});
 }
 function migratePhotos(){packPhotos(S).then(function(ch){if(ch)persist();gcPhotos()}).catch(function(){})}
-/* Testo del file di backup: le foto tornano dentro il file (formato invariato, compatibile con i backup vecchi) */
 function photoData(ref){return idb("readonly",function(st){return st.get(ref)},"photos").then(function(b){return b?blobToData(b):""}).catch(function(){return ""})}
 function backupJson(){
   var copy=JSON.parse(JSON.stringify(S)),jobs=[];
   function unpack(h,k){if(h[k]&&!isData(h[k]))jobs.push(photoData(h[k]).then(function(u){h[k]=u}))}
-  copy.days.forEach(function(d){(d.ex||[]).forEach(function(e){unpack(e,"img")})});
+  copy.days.forEach(function(d){(d.ex||[]).forEach(function(e){allVariants(e).forEach(function(v){unpack(v,"img")})})});
   return Promise.all(jobs).then(function(){return JSON.stringify(copy)});
 }
 function load(saved){
   var s=saved||LS.get(KEY,null);
   S=s&&Array.isArray(s.days)&&s.days.length?s:schedaIniziale();
   normalize();
-  /* Migrazione: la playlist era copiata anche nella chiave separata "scheda-music". Da ora esiste solo S.music */
   var legacy=null;try{legacy=localStorage.getItem("scheda-music")}catch(e){}
   if(legacy!==null){if(!S.music&&legacy)S.music=legacy;LS.del("scheda-music");persist()}
   else if(s&&!saved)persist();
   else saveStatus("idle",s?"Dati caricati dal dispositivo":"Nuova scheda pronta");
 }
 
-/* Il file di backup contiene tutto: scheda, pesi, storico, note, icone, foto, colori, data di inizio, parti del corpo, peso corporeo e link della playlist */
-/* Scrittura unica e raggruppata: save() segna il dato come modificato e scrive una sola volta dopo una breve pausa (subito se l'app va in background) */
 var dirty=false,saveT=null;
 var saveState="idle";
 function saveStatus(state,message){
@@ -291,12 +342,10 @@ function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()
 function showDate(iso){var p=iso.split("-");return p[2]+"/"+p[1]+"/"+p[0].slice(2)}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function day(){return S.days[S.cur]||S.days[0]}
-/* Giorno da aprire: se oggi hai già registrato, resti su quel giorno; altrimenti passi al successivo
-   a quello dell'ultimo allenamento (dopo l'ultimo giorno si riparte dal primo). Da una nuova settimana (lunedì) o senza storico: primo giorno */
 function weekStart(iso){var p=iso.split("-"),d=new Date(+p[0],+p[1]-1,+p[2]);d.setDate(d.getDate()-(d.getDay()+6)%7);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function suggestedDay(){
   var last="",idx=0;
-  S.days.forEach(function(d,i){d.ex.forEach(function(e){e.h.forEach(function(x){if(x.d>last||(x.d===last&&i>idx)){last=x.d;idx=i}})})});
+  S.days.forEach(function(d,i){d.ex.forEach(function(e){allVariants(e).forEach(function(v){v.h.forEach(function(x){if(x.d>last||(x.d===last&&i>idx)){last=x.d;idx=i}})})})});
   if(!last)return 0;
   var t=today();
   if(last===t)return idx;
@@ -304,8 +353,7 @@ function suggestedDay(){
   return idx+1<S.days.length?idx+1:0;
 }
 
-
-/* Icone disegnate, scelte in automatico dal nome */
+/* Icone */
 var P='fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"';
 var ICONS={
  petto:'<path d="M6 14v8M42 14v8M10 10v16M38 10v16M10 18h28M12 36h24M24 18v18"/>',
@@ -318,23 +366,16 @@ var ICONS={
  altro:'<path d="M12 17v14M36 17v14M7 21v6M41 21v6M12 24h24"/>'
 };
 var COL={petto:"#ef4444",schiena:"#3b82f6",spalle:"#f59e0b",gambe:"#10b981",braccia:"#a855f7",addome:"#ec4899",cardio:"#f43f5e",altro:"#ff5a1f",bicipiti:"#8b5cf6",tricipiti:"#d946ef"};
-var RULES=[["addome",/addom|crunch|plank|\babs\b|sit.?up|russian/],
- ["cardio",/cardio|corsa|tapis|\brun|bike|cyclette|ellittic|vogat|salto (con la )?corda|salto|^corda|cammin|hiit/],
- ["addome",/addom|crunch|plank|\babs\b|core|sit.?up|russian/],
- ["gambe",/squat|gamb|\bleg|affond|pressa|abduct|adduct|calf|polpacc|glute|femor|quadric|hip|stacco/],
+var RULES=[["addome",/addom|crunch|plank| abs |sit.?up|russian/],
+ ["cardio",/cardio|corsa|tapis| run|bike|cyclette|ellittic|vogat|salto (con la )?corda|salto|^corda|cammin|hiit/],
+ ["addome",/addom|crunch|plank| abs |core|sit.?up|russian/],
+ ["gambe",/squat|gamb| leg|affond|pressa|abduct|adduct|calf|polpacc|glute|femor|quadric|hip|stacco/],
  ["tricipiti",/tricip|french|push.?down|pushdown/],["bicipiti",/curl|bicip|martello|scott|avambrac/],["braccia",/braccia/],
  ["spalle",/spall|military|alzat|shoulder|arnold|shrug|trapez|lento|posterior/],
- ["petto",/panca|petto|croci|chest|push|\bdip|distension|pectoral|cavi/],
- ["schiena",/(^|\s)lat|trazion|rematore|pulley|\brow|schiena|pull|dorsal|lombar|t-bar|tbar/]];
+ ["petto",/panca|petto|croci|chest|push| dip|distension|pectoral|cavi/],
+ ["schiena",/(^|\s)lat|trazion|rematore|pulley| row|schiena|pull|dorsal|lombar|t-bar|tbar/]];
 function kind(name){var n=String(name).toLowerCase();for(var i=0;i<RULES.length;i++)if(RULES[i][1].test(n))return RULES[i][0];return "altro"}
 function iconSvg(name){return '<svg viewBox="0 0 48 48" '+P+'>'+ICONS[kind(name)]+'</svg>'}
-
-function spark(h){
-  if(h.length<2)return "";
-  var v=h.slice(-12).map(function(x){return x.w}),mn=Math.min(...v),mx=Math.max(...v),r=(mx-mn)||1;
-  var pts=v.map(function(y,i){return (i*(300/(v.length-1))).toFixed(1)+","+(40-((y-mn)/r)*34).toFixed(1)}).join(" ");
-  return '<svg class="spark" viewBox="0 0 300 46" preserveAspectRatio="none"><polyline points="'+pts+'" fill="none" stroke="var(--ac)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>';
-}
 
 function wAt(e,i){var l=e.wl;return l?l[Math.min(i,l.length-1)]:e.w}
 function nEx(e){return Math.min(12,Math.max(e.sets||1,repList(e).length,e.wl?e.wl.length:0))}
@@ -343,19 +384,71 @@ function hasSer(e){return !isC(e)&&(nEx(e)>1||repList(e).length>1||!!e.wl)}
 function selOf(e){var s=UI.sel[e.id];return hasSer(e)&&s>=0&&s<nEx(e)?s:-1}
 function seriesOf(e){var o=[],n=nEx(e);for(var i=0;i<n;i++)o.push({w:wAt(e,i),r:repAt(e,i)});return o}
 function topW(e){return hasSer(e)?Math.max.apply(null,seriesOf(e).map(function(s){return s.w})):e.w}
-/* Cambia il peso: sel=-1 tutte le serie insieme (delta o nuovo valore della prima), sel>=0 solo quella serie */
-function adjW(e,sel,v,delta){
-  var a=[],n=nEx(e);for(var i=0;i<n;i++)a.push(wAt(e,i));
-  if(sel<0){var d=delta!=null?delta:v-a[0];a=a.map(function(x){return x+d})}else a[sel]=delta!=null?a[sel]+delta:v;
-  a=a.map(function(x){return Math.max(0,Math.round(x*100)/100)});
-  e.w=a[0];if(a.some(function(x){return x!==a[0]}))e.wl=a;else delete e.wl;
+
+/* Funzione condivisa per modificare un campo (peso o ripetizioni) su una serie o su tutte */
+function adjField(e,sel,getVal,setField,delta,minVal,roundStep){
+  var a=[],n=nEx(e);
+  for(var i=0;i<n;i++)a.push(getVal(i));
+  if(sel<0){
+    var d=delta;
+    a=a.map(function(x){
+      var nv=x+d;
+      if(roundStep)nv=Math.round(nv*100)/100;
+      return Math.max(minVal,nv);
+    });
+  }else{
+    var nv=a[sel]+delta;
+    if(roundStep)nv=Math.round(nv*100)/100;
+    a[sel]=Math.max(minVal,nv);
+  }
+  setField(a);
 }
+
+function adjW(e,sel,v,delta){
+  if(sel<0&&delta==null){
+    var cur0=wAt(e,0),d=v-cur0;
+    adjField(e,-1,function(i){return wAt(e,i)},function(a){
+      e.w=a[0];if(a.some(function(x){return x!==a[0]}))e.wl=a;else delete e.wl;
+    },d,0,true);
+    return;
+  }
+  adjField(e,sel,function(i){return wAt(e,i)},function(a){
+    e.w=a[0];if(a.some(function(x){return x!==a[0]}))e.wl=a;else delete e.wl;
+  },delta!=null?delta:(v-wAt(e,sel)),0,true);
+}
+
+function adjReps(e,sel,delta){
+  var rawList=repList(e);
+  var n=nEx(e);
+  adjField(e,sel,function(i){
+    var raw=rawList[Math.min(i,rawList.length-1)];
+    if(raw==="Max")return 0;
+    var p=parseInt(raw,10);
+    return isNaN(p)?(parseInt(e.reps,10)||1):p;
+  },function(a){
+    var out=[];
+    for(var i=0;i<n;i++){
+      var orig=rawList[Math.min(i,rawList.length-1)];
+      if(orig==="Max"&&delta!==0)out.push("Max");
+      else out.push(Math.max(1,Math.round(a[i])));
+    }
+    e.reps=out[0];
+    delete e.reps2;
+    if(out.some(function(x){return String(x)!==String(out[0])}))e.rl=out;
+    else delete e.rl;
+  },delta,1,false);
+}
+
 function setW(e,v){adjW(e,-1,v,null)}
-/* Se oggi l'esercizio è già registrato, la modifica del peso lo aggiorna subito */
 function syncToday(e){
   var l=e.h[e.h.length-1];if(!l||l.d!==today())return;
-  if(hasSer(e)){var s=seriesOf(e);if(l.s&&l.s.length===s.length)l.s.forEach(function(x,i){x.w=s[i].w});else l.s=s;l.w=topW(e)}
-  else if(!l.s)l.w=e.w;
+  if(hasSer(e)){
+    var s=seriesOf(e);
+    if(l.s&&l.s.length===s.length)l.s.forEach(function(x,i){x.w=s[i].w;if(s[i].r!==undefined)x.r=s[i].r});
+    else l.s=s;
+    l.w=topW(e);
+  }
+  else if(!l.s){l.w=e.w;if(isC(e))l.m=Math.max(1,parseInt(e.sets,10)||1);}
 }
 function repList(e){return e.rl&&e.rl.length>1?e.rl:e.reps2?[e.reps,e.reps2]:[e.reps]}
 function repsTxt(e){return repList(e).join("/")}
@@ -371,7 +464,6 @@ function isC(e){return e.mode?e.mode==="cardio":kind(e.name)==="cardio"}
 function renderTabs(){
   document.getElementById("tabs").innerHTML=S.days.map(function(d,i){return '<button class="tab'+(i===S.cur?' on':'')+'" data-day="'+i+'">'+esc(d.name)+'</button>'}).join("")+'<button class="tab" data-newday="1">+</button>';
 }
-/* Testata del giorno: parti del corpo, riepilogo e barra di avanzamento (non tocca le card) */
 function renderBar(){
   var d=day();
   document.getElementById("dayinfo").textContent=d.body||"";
@@ -380,20 +472,17 @@ function renderBar(){
   document.getElementById("sub").textContent=(all?("Oggi in "+d.name+": "+done+" di "+all+" fatti"):"Aggiungi i tuoi esercizi")+(S.start?" · Inizio "+showDate(S.start):"");
   document.getElementById("barfill").style.width=(all?done/all*100:0)+"%";
 }
-/* Lista completa: solo quando cambia il giorno, l'ordine o il numero di esercizi */
 function renderList(){
   var d=day();
   document.getElementById("list").innerHTML=d.ex.length?d.ex.map(cardHtml).join(""):'<div class="empty">Nessun esercizio in questo giorno.<br>Premi “+ Esercizio” per iniziare.</div>';
+  syncAllCarousels();
   applyFilter();
 }
 function render(){banner();renderTabs();renderBar();renderList()}
-/* Un esercizio è "fatto" se l'ultima registrazione è di oggi */
-function isDone(e){return e.h.length>0&&e.h[e.h.length-1].d===today()}
-/* Filtro Da fare / Completati / Tutti: nasconde le card, non tocca l'HTML della lista */
 function applyFilter(){
   var list=document.getElementById("list"),cards=list.querySelectorAll(".card[data-id]"),shown=0,f=UI.filter;
   [].forEach.call(cards,function(card){
-    var e=findEx(card.dataset.id),show=!!e&&(f==="all"||(f==="done")===isDone(e));
+    var root=findRoot(card.dataset.id),show=!!root&&(f==="all"||(f==="done")===isDone(root));
     card.hidden=!show;if(show)shown++;
   });
   var msg=list.querySelector(".filter-empty");
@@ -410,7 +499,9 @@ function setFilter(f){
 document.getElementById("filters").addEventListener("click",function(ev){
   var b=ev.target.closest("[data-filter]");if(b){setFilter(b.dataset.filter);applyFilter()}
 });
-function cardHtml(e){
+
+/* Costruisce il contenuto interno di una singola slide (esercizio principale o variante) */
+function slideHtml(e,root,vIdx){
     var c=isC(e),u=c?"km/h":"kg",k=e.icon||kind(e.name),hs=hasSer(e),sl=selOf(e);
     var last=e.h.length?e.h[e.h.length-1]:null,prev=e.h.length>1?e.h[e.h.length-2]:null;
     var info=c?"Nessuna velocità registrata ancora":"Nessun peso registrato ancora";
@@ -418,24 +509,79 @@ function cardHtml(e){
       info="Ultimo: "+fmt(last.w)+" "+u+" · "+showDate(last.d);
       if(prev){var pm=-Infinity;e.h.slice(0,-1).forEach(function(x){if(x.w>pm)pm=x.w});var df=Math.round((last.w-prev.w)*100)/100;if(df>0)info+=' <span class="up">▲ +'+fmt(df)+'</span>';else if(df<0)info+=' <span class="down">▼ '+fmt(df)+'</span>';else info+=" ="}
     }
-    var hist=UI.hist[e.id]?'<div class="hist">'+lineChart(e.h.slice(-12))+(e.h.length?e.h.map(function(x,i){return {x:x,i:i}}).reverse().slice(0,15).map(function(o){var x=o.x;return '<div data-act="hi" data-i="'+o.i+'"><span>'+showDate(x.d)+(x.s?'<i class="meta" style="display:block;font-style:normal">'+setsTxt(x)+'</i>':'')+'</span><b>'+fmt(x.w)+' '+u+' ✎</b></div>'}).join("")+'<div class="meta">Tocca una riga per modificarla o eliminarla.</div>':'<div>Ancora nessun dato</div>')+'</div>':"";
+    var hist=UI.hist[e.id]?'<div class="hist">'+lineChart(e.h.slice(-12))+(e.h.length?e.h.map(function(x,i){return {x:x,i:i}}).reverse().slice(0,15).map(function(o){var x=o.x;return '<div data-act="hi" data-i="'+o.i+'"><span>'+showDate(x.d)+(x.s?'<i class="meta" style="display:block;font-style:normal">'+setsTxt(x)+'</i>':(x.m?'<i class="meta" style="display:block;font-style:normal">'+x.m+' min</i>':''))+'</span><b>'+fmt(x.w)+' '+u+' ✎</b></div>'}).join("")+'<div class="meta">Tocca una riga per modificarla o eliminarla.</div>':'<div>Ancora nessun dato</div>')+'</div>':"";
     var fatto=last&&last.d===today();
-    return '<div class="card" data-id="'+e.id+'"><div class="head">'
+    var doneOther=!fatto?doneItemToday(root):null;
+    var curW=hs&&sl>=0?wAt(e,sl):e.w;
+    var curR=hs&&sl>=0?repAt(e,sl):e.reps;
+    var curMin=Math.max(1,parseInt(e.sets,10)||1);
+    var repCtrl=c
+      ?'<div class="ctrl-group"><button type="button" class="step" data-act="tminus" aria-label="Diminuisci minuti">−</button><span class="rval" aria-label="Minuti">'+esc(curMin)+'</span><span class="kg">min</span><button type="button" class="step" data-act="tplus" aria-label="Aumenta minuti">+</button></div>'
+      :'<div class="ctrl-group"><button type="button" class="step" data-act="rminus" aria-label="Diminuisci ripetizioni">−</button><span class="rval" aria-label="Ripetizioni">'+esc(curR)+'</span><span class="kg">rip</span><button type="button" class="step" data-act="rplus" aria-label="Aumenta ripetizioni">+</button></div>';
+    return '<div class="vslide" data-eid="'+e.id+'"><div class="head">'
     +'<button class="ic" data-act="iconpick" style="--c:'+COL[k]+'" aria-label="Cambia foto">'+(photoUrl(e.img)?'<img src="'+photoUrl(e.img)+'" alt="">':'<svg viewBox="0 0 48 48" '+P+'>'+ICONS[k]+'</svg>')+'<b><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg></b></button>'
-    +'<div class="hb"><div class="name">'+esc(e.name)+'</div>'+''+'<div class="chips">'+(c&&!hs?'<span class="chip"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg> '+e.sets+' min</span>':'')+(c?'':'<span class="chip">'+tgtTxt(e)+'</span>')+(e.rest?'<button class="chip rest" data-act="rest"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg> Pausa '+fmtT(e.rest)+'</button>':'')+'</div></div>'
+    +'<div class="hb"><div class="name">'+esc(e.name)+'</div>'+'<div class="chips">'+(c&&!hs?'<span class="chip"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg> '+curMin+' min</span>':'')+(c?'':'<span class="chip">'+tgtTxt(e)+'</span>')+(e.rest?'<button class="chip rest" data-act="rest"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg> Pausa '+fmtT(e.rest)+'</button>':'')+'</div></div>'
     +'<button class="more" data-act="edit" aria-label="Modifica">✎</button>'
-    +(UI.ro?'<div style="display:grid;gap:4px;flex:none"><button class="more mv" data-act="mv" data-d="-1" aria-label="Sposta su" style="height:30px;width:30px;font-size:14px">▲</button><button class="more mv" data-act="mv" data-d="1" aria-label="Sposta giù" style="height:30px;width:30px;font-size:14px">▼</button></div>':'')+'</div>'
+    +(UI.ro&&vIdx===-1?'<div style="display:grid;gap:4px;flex:none"><button class="more mv" data-act="mv" data-d="-1" aria-label="Sposta su" style="height:30px;width:30px;font-size:14px">▲</button><button class="more mv" data-act="mv" data-d="1" aria-label="Sposta giù" style="height:30px;width:30px;font-size:14px">▼</button></div>':'')+'</div>'
+    +(doneOther?'<div class="meta" style="margin-top:8px;color:var(--ok);font-weight:700">✓ Oggi hai svolto la variante: '+esc(doneOther.name)+'</div>':'')
     +(hs?'<div class="sps">'+seriesOf(e).map(function(s,i){return '<button class="sp'+(sl===i?' on':'')+'" data-act="selser" data-si="'+i+'"><small>Serie '+(i+1)+'</small><span class="sv"><span><b>'+s.r+'</b><small>Rip</small></span><i>×</i><span><b>'+fmt(s.w)+'</b><small>'+u+'</small></span></span></button>'}).join("")+'</div>':'')
     +(hs||c?'':'<div class="last">'+info+'</div>')
     +sugHtml(e)
     +(hs?'<div class="selrow"><button class="chip selall'+(sl<0?' on':'')+'" data-act="selser" data-si="-1">⇅ Tutte</button><span class="meta">Stai modificando: <b>'+(sl<0?'tutte le serie':'Serie '+(sl+1))+'</b></span></div>':'')
-    +'<div class="row"><button class="step" data-act="minus">−</button><input class="w" type="number" inputmode="decimal" step="0.5" value="'+(hs&&sl>=0?wAt(e,sl):e.w)+'" data-act="w" aria-label="Peso in kg"><span class="kg">'+u+'</span><button class="step" data-act="plus">+</button><button class="btn'+(fatto?' ok':'')+'" data-act="log">'+(fatto?(last.s?'✓ Serie':'✓ Fatto ✕'):'Registra')+'</button></div>'
+    +'<div class="ctrl-box"><div class="ctrl-stack"><div class="ctrl-group"><button type="button" class="step" data-act="minus" aria-label="Diminuisci '+u+'">−</button><input class="w" type="number" inputmode="decimal" step="0.5" value="'+curW+'" data-act="w" aria-label="Peso in '+u+'"><span class="kg">'+u+'</span><button type="button" class="step" data-act="plus" aria-label="Aumenta '+u+'">+</button></div>'+repCtrl+'</div><button type="button" class="btn'+(fatto?' ok':'')+'" data-act="log">'+(fatto?(last.s?'✓ Serie':'✓ Fatto ✕'):'Registra')+'</button></div>'
     +'<div class="nota">'+((e.note||UI.note[e.id])?'<textarea data-act="note" rows="3" placeholder="Scrivi una nota (es. sedile al 4, presa stretta)">'+esc(e.note||"")+'</textarea>':'<button class="link" data-act="addnote"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16z"/></svg> Aggiungi nota</button>')+'</div>'
     +'<button class="link" data-act="hist" style="margin-top:6px">'+(UI.hist[e.id]?'Nascondi storico':(c?'Storico velocità':'Storico pesi'))+'</button>'+(c?'':'<button class="link" data-act="sets" style="margin-top:6px;margin-left:16px">'+(fatto&&last.s?'Modifica le serie':'Segna le serie')+'</button>')+hist+'</div>';
 }
 
-/* Aggiornamento mirato: confronta il nuovo HTML con il DOM già presente e modifica solo ciò che cambia.
-   I nodi uguali restano gli stessi: focus, testo selezionato e scorrimento si conservano e un tocco in corso non cade nel vuoto. */
+/* Card principale con carosello orizzontale per varianti + slide finale "Crea variante" */
+function cardHtml(root){
+    var items=allVariants(root),doneIt=doneItemToday(root);
+    if(UI.vslide[root.id]===undefined&&doneIt){
+      var dIdx=items.indexOf(doneIt);
+      if(dIdx>0)UI.vslide[root.id]=dIdx;
+    }
+    var cur=UI.vslide[root.id]||0;
+    if(cur>items.length)cur=0;
+    var lbl=cur===0?(items.length>1?'Principale · scorri → per varianti':'Scorri → per creare una variante'):(cur<items.length?'Variante '+cur+' di '+(items.length-1):'Nuova variante');
+    var dots=items.map(function(it,i){return '<button type="button" class="vdot'+(cur===i?' on':'')+'" data-act="vgo" data-vi="'+i+'" aria-label="'+esc(it.name)+'"></button>'}).join("")
+      +'<button type="button" class="vdot add'+(cur===items.length?' on':'')+'" data-act="vgo" data-vi="'+items.length+'" aria-label="Aggiungi variante">+</button>';
+    var addSlide='<div class="vslide vadd"><div class="vadd-ic">⇄</div><div class="name">Attrezzo occupato?</div><div class="meta" style="max-width:280px">Crea una variante per <b>'+esc(root.name)+'</b>. Se la svolgi oggi, la card risulterà completata ma i pesi andranno nello storico della variante.</div><button type="button" class="btn" data-act="addvar">+ Crea variante</button></div>';
+    return '<div class="card" data-id="'+root.id+'">'
+      +'<div class="vbar"><span class="vbar-lbl">'+(cur>0&&cur<items.length?'<span class="vbadge">Variante</span> ':'')+(doneIt?'<span class="vbadge ok">✓ Fatto</span> ':'')+'<span class="vbar-txt">'+lbl+'</span></span><div class="vdots">'+dots+'</div></div>'
+      +'<div class="vtrack">'+items.map(function(it,i){return slideHtml(it,root,i-1)}).join("")+addSlide+'</div>'
+      +'</div>';
+}
+
+/* Aggiorna barra indicatrice del carosello durante lo scorrimento */
+function updateVbar(card,idx){
+  var root=findRoot(card.dataset.id);if(!root)return;
+  var items=allVariants(root);
+  UI.vslide[root.id]=idx;
+  var lbl=idx===0?(items.length>1?'Principale · scorri → per varianti':'Scorri → per creare una variante'):(idx<items.length?'Variante '+idx+' di '+(items.length-1):'Nuova variante');
+  var txt=card.querySelector(".vbar-txt");if(txt)txt.textContent=lbl;
+  var lblBox=card.querySelector(".vbar-lbl"),doneIt=doneItemToday(root);
+  if(lblBox){
+    lblBox.innerHTML=(idx>0&&idx<items.length?'<span class="vbadge">Variante</span> ':'')+(doneIt?'<span class="vbadge ok">✓ Fatto</span> ':'')+'<span class="vbar-txt">'+lbl+'</span>';
+  }
+  [].forEach.call(card.querySelectorAll(".vdot"),function(d,i){d.classList.toggle("on",i===idx)});
+}
+function syncCarouselPos(card){
+  var root=findRoot(card.dataset.id);if(!root)return;
+  var tr=card.querySelector(".vtrack"),idx=UI.vslide[root.id]||0;
+  if(tr&&tr.clientWidth>0)tr.scrollLeft=idx*tr.clientWidth;
+}
+function syncAllCarousels(){
+  [].forEach.call(document.querySelectorAll("#list .card[data-id]"),syncCarouselPos);
+}
+window.addEventListener("resize",syncAllCarousels);
+
+document.getElementById("list").addEventListener("scroll",function(ev){
+  var tr=ev.target;if(!tr.classList||!tr.classList.contains("vtrack"))return;
+  var card=tr.closest(".card");if(!card||!tr.clientWidth)return;
+  var idx=Math.round(tr.scrollLeft/tr.clientWidth);
+  updateVbar(card,idx);
+},true);
+
 function morph(a,b){
   if(a.nodeType!==b.nodeType||a.nodeName!==b.nodeName){a.replaceWith(b);return}
   if(a.nodeType!==1){if(a.nodeValue!==b.nodeValue)a.nodeValue=b.nodeValue;return}
@@ -448,13 +594,14 @@ function morph(a,b){
   bc.forEach(function(n,k){if(k<ac.length)morph(ac[k],n);else a.appendChild(n)});
   for(i=bc.length;i<ac.length;i++)a.removeChild(ac[i]);
 }
-function patchCard(e){
-  var old=document.querySelector('#list .card[data-id="'+e.id+'"]');
+function patchCard(anyEx){
+  var root=findRoot(anyEx.id)||anyEx;
+  var old=document.querySelector('#list .card[data-id="'+root.id+'"]');
   if(!old){renderList();return}
-  var t=document.createElement("template");t.innerHTML=cardHtml(e);
+  var t=document.createElement("template");t.innerHTML=cardHtml(root);
   morph(old,t.content.firstElementChild);
+  syncCarouselPos(old);
 }
-/* Dopo una modifica a un esercizio: aggiorna solo la sua card e la barra del giorno */
 function refresh(e){patchCard(e);renderBar();applyFilter()}
 
 function toast(msg){
@@ -466,7 +613,6 @@ function checkRecord(e,en){
   var old=e.h.filter(function(x){return x!==en&&x.d<en.d});
   if(old.length&&old.every(function(x){return en.w>x.w}))toast(recordMsg(e,en.w));
 }
-/* Aumento peso: ultima volta (non oggi) tutte le serie hanno raggiunto l'obiettivo */
 function suggerimento(e){
   var l=e.h[e.h.length-1];
   if(!l||isC(e)||l.d>=today()||e.sug===l.d||!(l.w>0)||topW(e)>l.w)return null;
@@ -480,38 +626,63 @@ function sugHtml(e){
   return '<div class="sug"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg><span>Prova <b>'+fmt(g.w)+' kg</b></span><button class="chip si" data-act="sugsi">Aumenta</button><button class="chip" data-act="sugno" aria-label="Non ora">✕</button></div>';
 }
 function recordMsg(e,w){return "🏆 Nuovo record di "+(isC(e)?"velocità":"peso")+" in "+e.name+": "+fmt(w)+(isC(e)?" km/h":" kg")}
-/* Avviso immediato quando il valore sale dalla card */
 function liveUp(e,old){
   var w=topW(e);if(!(w>old))return;
   var prima=e.h.filter(function(x){return x.d<today()});if(!prima.length)return;
   if(w>Math.max.apply(null,prima.map(function(x){return x.w})))toast(recordMsg(e,w));
   else if(isC(e)){var d=Math.round((w-prima[prima.length-1].w)*100)/100;if(d>0)toast("▲ +"+fmt(d)+" km/h")}
 }
-function findEx(id){var d=day();for(var i=0;i<d.ex.length;i++)if(d.ex[i].id===id)return d.ex[i]}
-/* Un solo gestore di click sulla lista: ogni controllo porta data-act e qui sotto c'è la tabella delle azioni */
+
+function slideTarget(b,card){
+  var sl=b.closest(".vslide[data-eid]");
+  if(sl)return findEx(sl.dataset.eid);
+  return findRoot(card.dataset.id);
+}
+
 function bump(e,dir){var o=topW(e);adjW(e,selOf(e),null,dir*stepOf(e));syncToday(e);save();refresh(e);liveUp(e,o)}
+function bumpReps(e,dir){adjReps(e,selOf(e),dir);syncToday(e);save();refresh(e)}
+function bumpTime(e,dir){e.sets=Math.max(1,(parseInt(e.sets,10)||1)+dir);syncToday(e);save();refresh(e)}
 var ACT={
+  vgo:function(root,b,c){
+    var idx=+b.dataset.vi,tr=c.querySelector(".vtrack");
+    UI.vslide[root.id]=idx;
+    if(tr)tr.scrollTo({left:idx*tr.clientWidth,behavior:"smooth"});
+    updateVbar(c,idx);
+  },
+  addvar:function(root){
+    exModal(null,root);
+  },
   sugsi:function(e){var g=suggerimento(e);if(!g)return;e.sug=g.d;var o=topW(e);adjW(e,-1,null,stepOf(e));save();refresh(e);liveUp(e,o)},
   sugno:function(e){var g=suggerimento(e);if(!g)return;e.sug=g.d;save();refresh(e)},
   selser:function(e,b){UI.sel[e.id]=+b.dataset.si;refresh(e)},
   minus:function(e){bump(e,-1)},
   plus:function(e){bump(e,1)},
+  rminus:function(e){bumpReps(e,-1)},
+  rplus:function(e){bumpReps(e,1)},
+  tminus:function(e){bumpTime(e,-1)},
+  tplus:function(e){bumpTime(e,1)},
   log:function(e,b,c){
-    var v=parseFloat(String(c.querySelector(".w").value).replace(",","."));if(isNaN(v))v=e.w;
+    var sl=b.closest(".vslide")||c;
+    var v=parseFloat(String(sl.querySelector(".w").value).replace(",","."));if(isNaN(v))v=e.w;
     var t=today(),le=e.h.length?e.h[e.h.length-1]:null,was=!!(le&&le.d===t);
     if(was&&le.s){entryModal(e,e.h.length-1);return}
     if(hasSer(e)){var en={d:t,w:topW(e),s:seriesOf(e)};if(was)e.h[e.h.length-1]=en;else e.h.push(en);save();refresh(e)}
     else if(was&&le.w===v){e.h.pop();save();refresh(e);if(T&&T.name===e.name)stopTimer()}
-    else{setW(e,v);if(was)le.w=v;else e.h.push({d:t,w:v});save();refresh(e)}
+    else{setW(e,v);var ent={d:t,w:v};if(isC(e))ent.m=Math.max(1,parseInt(e.sets,10)||1);if(was)e.h[e.h.length-1]=ent;else e.h.push(ent);save();refresh(e)}
   },
   sets:function(e){var li=e.h.length-1;entryModal(e,li>=0&&e.h[li].d===today()?li:-1)},
   rest:function(e){startTimer(e)},
   hist:function(e){UI.hist[e.id]=!UI.hist[e.id];refresh(e);scrollCharts()},
-  edit:function(e){exModal(e)},
-  addnote:function(e,b,c){UI.note[e.id]=true;refresh(e);var ta=c.querySelector("textarea");if(ta)ta.focus()},
+  edit:function(e){
+    var slot=findSlot(e.id);
+    exModal(e,slot&&slot.vIdx>=0?slot.root:null);
+  },
+  addnote:function(e,b,c){
+    var sl=b.closest(".vslide")||c;
+    UI.note[e.id]=true;refresh(e);var ta=sl.querySelector("textarea");if(ta)ta.focus();
+  },
   iconpick:function(e){iconModal(e)},
   hi:function(e,b){entryModal(e,+b.dataset.i)},
-  /* Riordino: scambia i dati e sposta solo i due nodi nel DOM, senza ridisegnare la lista */
   mv:function(e,b,c){
     var d=day(),dir=+b.dataset.d,i=d.ex.indexOf(e),j=i+dir;
     if(i<0||j<0||j>=d.ex.length)return;
@@ -523,11 +694,13 @@ var ACT={
 document.getElementById("list").addEventListener("click",function(ev){
   var b=ev.target.closest("[data-act]");if(!b)return;
   var fn=ACT[b.dataset.act],c=b.closest(".card");if(!fn||!c)return;
-  var e=findEx(c.dataset.id);if(e)fn(e,b,c);
+  var target=(b.dataset.act==="vgo"||b.dataset.act==="addvar")?findRoot(c.dataset.id):slideTarget(b,c);
+  if(target)fn(target,b,c);
 });
 document.getElementById("list").addEventListener("change",function(ev){
   var t=ev.target;if(t.dataset.act!=="w")return;
-  var e=findEx(t.closest(".card").dataset.id),v=parseFloat(String(t.value).replace(",","."));
+  var sl=t.closest(".vslide[data-eid]"),e=sl?findEx(sl.dataset.eid):findRoot(t.closest(".card").dataset.id);
+  var v=parseFloat(String(t.value).replace(",","."));
   if(e&&!isNaN(v)){var o=topW(e);adjW(e,selOf(e),v,null);syncToday(e);save();refresh(e);liveUp(e,o)}
 });
 document.getElementById("tabs").addEventListener("click",function(ev){
@@ -536,7 +709,7 @@ document.getElementById("tabs").addEventListener("click",function(ev){
   else if(b.dataset.newday){S.days.push({id:uid(),name:"Giorno "+(S.days.length+1),ex:[]});S.cur=S.days.length-1;save();render();dayModal()}
 });
 
-/* Foto personale: ridimensionata e salvata sul telefono */
+/* Foto personale */
 document.getElementById("file").addEventListener("change",function(ev){
   var f=ev.target.files&&ev.target.files[0];ev.target.value="";if(!f||!UI.photoFor)return;
   var id=UI.photoFor,r=new FileReader();
@@ -552,7 +725,6 @@ document.getElementById("file").addEventListener("change",function(ev){
 /* Timer di recupero */
 var T=null;
 var AC=null;
-/* Su iPhone l'audio va sbloccato con un tocco */
 function unlockAudio(){try{
   var C=window.AudioContext||window.webkitAudioContext;if(!C)return;
   if(navigator.audioSession)navigator.audioSession.type="transient";
@@ -615,7 +787,7 @@ function closeM(){modal.classList.remove("show","page");UI.mode=null}
 modal.addEventListener("click",function(ev){if(ev.target===modal)closeM()});
 document.addEventListener("keydown",function(ev){if(ev.key==="Escape"&&modal.classList.contains("show"))closeM()});
 
-/* Registrazione di un giorno: serie con peso e ripetizioni, modifica data/valori, eliminazione */
+/* Registrazione di un giorno */
 function entryModal(e,idx){
   var c=isC(e),u=c?"km/h":"kg",old=idx>=0?e.h[idx]:null;
   var pre=!c&&old&&!old.s,rows=old&&old.s?old.s:c?[{w:old?old.w:e.w,r:""}]:Array.apply(null,Array(e.sets||3)).map(function(_,i){return {w:old?old.w:wAt(e,i),r:repAt(e,i)}});
@@ -642,6 +814,7 @@ function entryModal(e,idx){
     if(e.h.some(function(x,i){return x.d===d&&i!==idx})){msg.textContent="C’è già una registrazione in quella data: aprila dallo storico e modificala.";return}
     var ent={d:d,w:Math.max(...out.map(function(r){return r.w}))};
     if(!c&&(out.length>1||out[0].r))ent.s=out;
+    if(c)ent.m=Math.max(1,parseInt(e.sets,10)||1);
     if(old)e.h[idx]=ent;else e.h.push(ent);
     e.h.sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0});
     if(e.h[e.h.length-1]===ent&&!hasSer(e))setW(e,ent.w);
@@ -654,13 +827,31 @@ function entryModal(e,idx){
   };
 }
 
-function exModal(e){
-  var isNew=!e;e=e||{name:"",sets:3,reps:10,w:0,rest:90,note:"",img:""};UI.mode=e.mode||null;
+/* Modale creazione/modifica esercizio o variante */
+function exModal(e,parentRoot){
+  var isNew=!e,isVar=!!parentRoot;
+  if(isNew){
+    e=isVar?{
+      name:"",
+      sets:parentRoot.sets||3,
+      reps:parentRoot.reps||10,
+      rl:parentRoot.rl?parentRoot.rl.slice():undefined,
+      tg:parentRoot.tg?Object.assign({},parentRoot.tg):undefined,
+      w:0,
+      rest:parentRoot.rest!=null?parentRoot.rest:90,
+      note:"",
+      img:"",
+      mode:parentRoot.mode||null
+    }:{name:"",sets:3,reps:10,w:0,rest:90,note:"",img:""};
+  }
+  UI.mode=e.mode||null;
+  var title=isVar?(isNew?"Nuova variante di "+parentRoot.name:"Modifica variante"):(isNew?"Nuovo esercizio":"Modifica esercizio");
   var qs=[45,60,90,120,180].map(function(s){return '<button class="chip" data-q="'+s+'">'+fmtT(s)+'</button>'}).join("");
-  sheet.innerHTML='<b style="font-size:19px">'+(isNew?"Nuovo esercizio":"Modifica esercizio")+'</b>'
+  sheet.innerHTML='<b style="font-size:19px">'+esc(title)+'</b>'
+  +(isVar?'<div class="meta">Collegata a <b>'+esc(parentRoot.name)+'</b>. Ha pesi e storico indipendenti.</div>':'')
   +'<div class="pv"><div class="ic" id="pv" style="--c:'+COL[kind(e.name)]+'">'+(photoUrl(e.img)?'<img src="'+photoUrl(e.img)+'" alt="">':iconSvg(e.name))+'</div><div class="meta">L’icona si sceglie da sola in base al nome. Toccala nella scheda per usare una tua foto.</div></div>'
   +'<div class="qs" id="f_type"><span class="meta" style="width:100%">Tipo di esercizio</span><button class="chip" data-tm="rep">Ripetizioni</button><button class="chip" data-tm="cardio">Velocità / tempo</button></div>'
-  +'<label>Nome<input id="f_name" value="'+esc(e.name)+'" placeholder="Es. Lat machine" autocapitalize="sentences"></label><div class="meta" id="f_hint" style="margin-top:-6px"></div>'
+  +'<label>Nome<input id="f_name" value="'+esc(e.name)+'" placeholder="'+(isVar?'Es. Panca piana con manubri':'Es. Lat machine')+'" autocapitalize="sentences"></label><div class="meta" id="f_hint" style="margin-top:-6px"></div>'
   +'<div class="g2" id="g_top" style="grid-template-columns:1fr 1fr 1fr 1fr"><label><span id="l_sets">Serie</span><input id="f_sets" type="number" inputmode="numeric" value="'+(isC(e)?e.sets:nEx(e))+'"></label><label id="l_tg1"><span>Rip. da</span><input id="f_tglo" type="text" inputmode="text" autocapitalize="words" placeholder="12 o Max" value="'+tgtVals(e).lo+'"></label><label id="l_tg2"><span>Rip. a</span><input id="f_tghi" type="text" inputmode="text" autocapitalize="words" placeholder="15 o Max" value="'+tgtVals(e).hi+'"></label><label><span id="l_w">Peso (kg)</span><input id="f_w" type="number" inputmode="decimal" step="0.5" value="'+e.w+'"></label></div>'
   +'<label id="l_reps"><div class="rr" id="rr">'+Array.apply(null,Array(isC(e)?1:nEx(e))).map(function(_,i){var r=repAt(e,i);return '<div class="rp"><div class="un" data-u="rip"><input class="rb"'+(i?'':' id="f_reps"')+' type="number" inputmode="numeric" value="'+r+'" aria-label="Ripetizioni"></div><div class="un" data-u="kg"><input class="wb" type="number" inputmode="decimal" step="0.5" value="'+wAt(e,i)+'" aria-label="Peso in kg"></div><button type="button" class="rm">Elimina</button></div>'}).join("")+'<button type="button" class="chip" id="rr_add" aria-label="Aggiungi serie">+</button></div></label>'
   +'<label>Pausa tra le serie (secondi)<input id="f_rest" type="number" inputmode="numeric" value="'+e.rest+'"></label><div class="qs">'+qs+'</div>'
@@ -668,7 +859,7 @@ function exModal(e){
   +'<label>Nota<textarea id="f_note" rows="3" placeholder="Es. sedile al 4, presa stretta">'+esc(e.note||"")+'</textarea></label>'
   +'<div class="row"><button class="btn sec" id="m_cancel" style="flex:1">Annulla</button><button class="btn" id="m_ok" style="flex:1">Salva</button></div>'
   +(!isNew&&e.img?'<button class="btn sec" id="m_noimg">Rimuovi la mia foto</button>':"")
-  +(isNew?"":'<button class="btn del" id="m_del">Elimina esercizio</button>');
+  +(isNew?"":'<button class="btn del" id="m_del">'+(isVar?'Elimina variante':'Elimina esercizio')+'</button>');
   modal.classList.add("show");
   var nm=document.getElementById("f_name"),pv=document.getElementById("pv");
   var tb=document.getElementById("f_type"),stTouched=!!e.step;
@@ -705,7 +896,6 @@ function exModal(e){
     d.querySelector(".rb").value=l.querySelector(".rb").value;d.querySelector(".wb").value=l.querySelector(".wb").value;
     rr.insertBefore(d,document.getElementById("rr_add"));return d;
   }
-  /* Cambiando la prima serie (peso o ripetizioni) seguono le altre che avevano ancora lo stesso valore */
   function follow(first,els,old,nv){els.forEach(function(x){if(x!==first&&String(x.value)===String(old))x.value=nv})}
   rr.addEventListener("focusin",function(ev){ev.target.dataset.pv=ev.target.value});
   fw.addEventListener("focusin",function(){fw.dataset.pv=fw.value});
@@ -737,7 +927,7 @@ function exModal(e){
   document.getElementById("m_cancel").onclick=closeM;
   document.getElementById("m_ok").onclick=function(){
     clearTimeout(fxT);var n=keep?nm.value.trim():fix(nm.value).name;if(!n){nm.focus();return}
-    var o=isNew?{id:uid(),h:[],img:""}:e;
+    var o=isNew?(isVar?{id:uid(),h:[],img:""}:{id:uid(),h:[],img:"",vars:[]}):e;
     o.name=n;var pr=[].map.call(rr.querySelectorAll(".rp"),function(q){return {r:parseInt(q.querySelector(".rb").value),w:parseFloat(String(q.querySelector(".wb").value).replace(",","."))}}).filter(function(x){return x.r>0});
     if(!pr.length)pr=[{r:1,w:NaN}];o.reps=pr[0].r;delete o.reps2;
     var cd=isCardio(n);o.sets=cd?(parseInt(document.getElementById("f_sets").value)||1):pr.length;
@@ -751,16 +941,30 @@ function exModal(e){
     var st=parseFloat(String(document.getElementById("f_step").value).replace(",",".")),df=isCardio(n)?0.5:2.5;
     if(st>0&&st!==df)o.step=st;else delete o.step;
     if(UI.mode)o.mode=UI.mode;UI.mode=null;
-    if(isNew)day().ex.push(o);
+    if(isNew){
+      if(isVar){
+        parentRoot.vars=parentRoot.vars||[];
+        parentRoot.vars.push(o);
+        UI.vslide[parentRoot.id]=parentRoot.vars.length;
+      }else{
+        day().ex.push(o);
+      }
+    }
     save();closeM();
-    if(isNew){renderList();renderBar()}else refresh(o);
+    if(isNew&&!isVar){renderList();renderBar()}else refresh(isVar?parentRoot:o);
   };
   var ni=document.getElementById("m_noimg");
   if(ni)ni.onclick=function(){clearImg(e);save();closeM();refresh(e)};
   var dl=document.getElementById("m_del");
   if(dl)dl.onclick=function(){
     if(dl.dataset.s!=="1"){dl.dataset.s="1";dl.textContent="Tocca ancora per confermare";return}
-    var d=day();d.ex=d.ex.filter(function(x){return x.id!==e.id});save();closeM();renderList();renderBar();gcPhotos();
+    if(isVar){
+      parentRoot.vars=(parentRoot.vars||[]).filter(function(x){return x.id!==e.id});
+      UI.vslide[parentRoot.id]=0;
+      save();closeM();refresh(parentRoot);gcPhotos();
+    }else{
+      var d=day();d.ex=d.ex.filter(function(x){return x.id!==e.id});save();closeM();renderList();renderBar();gcPhotos();
+    }
   };
 }
 function dayModal(){
@@ -777,11 +981,11 @@ function dayModal(){
     S.days.splice(S.cur,1);S.cur=0;save();closeM();render();gcPhotos();
   };
 }
-document.getElementById("add").onclick=function(){exModal(null)};
+document.getElementById("add").onclick=function(){exModal(null,null)};
 document.getElementById("editDay").onclick=dayModal;
 
 /* Correzione automatica dei nomi */
-function nz(s){return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ph/g,"f").replace(/k/g,"c").replace(/y/g,"i").replace(/w/g,"v").replace(/h/g,"").replace(/[^a-z0-9]/g,"").replace(/(.)\1+/g,"$1")}
+function nz(s){return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/ph/g,"f").replace(/k/g,"c").replace(/y/g,"i").replace(/w/g,"v").replace(/h/g,"").replace(/[^a-z0-9]/g,"").replace(/(.) +/g,"$1")}
 var DICT="Panca piana|panka;Panca inclinata;Panca declinata;Panca con manubri;Croci ai cavi;Croci con manubri;Pectoral machine|pec deck|peck deck;Chest press;Push up|flessioni;Dip alle parallele|dips;Distensioni con manubri;Lat machine|lat;Trazioni alla sbarra|trazioni|pull up;Rematore con bilanciere;Rematore con manubrio;Pulley;Low row;Pulldown;Stacco da terra|stacchi;Stacco rumeno;Iperestensioni;Military press;Lento avanti;Alzate laterali;Alzate frontali;Shoulder press;Arnold press;Tirate al mento;Shrug;Face pull;Squat|squatt;Front squat;Leg press;Pressa;Leg extension;Leg curl;Affondi;Hip thrust;Calf in piedi;Calf seduto;Abductor machine;Adductor machine;Glute machine;Curl con bilanciere;Curl con manubri;Curl a martello;Curl ai cavi;Panca Scott;French press;Tricipiti ai cavi;Push down;Dip per tricipiti;Crunch;Plank;Sit up;Russian twist;Leg raise;Crunch ai cavi;Ab wheel;Tapis roulant|tapirulan|treadmill;Cyclette|bike;Ellittica|crosstrainer;Vogatore|rowing;Corda per saltare|corda;Camminata inclinata;Stairmaster|scale;Hiit".split(";").map(function(s){var p=s.split("|");return {n:p[0],k:p.map(nz)}});
 function lev(a,b){var p=[],i,j;for(j=0;j<=b.length;j++)p[j]=j;for(i=1;i<=a.length;i++){var c=[i];for(j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[b.length]}
 var EXTRA="manubri bilanciere cavi cavo corda sbarra parallele inclinata declinata piana seduto sdraiato presa stretta larga inversa alternato multipower macchina crunch plank addominali obliqui tapis roulant cyclette ellittica vogatore camminata corsa tricipiti bicipiti con ai alla al da in su";
@@ -809,10 +1013,10 @@ function fix(name,done,complete){
 }
 
 /* Note, promemoria file, aspetto */
-
 document.getElementById("list").addEventListener("input",function(ev){
   if(ev.target.dataset.act!=="note")return;
-  var e=findEx(ev.target.closest(".card").dataset.id);if(!e)return;
+  var sl=ev.target.closest(".vslide[data-eid]"),e=sl?findEx(sl.dataset.eid):findRoot(ev.target.closest(".card").dataset.id);
+  if(!e)return;
   e.note=ev.target.value;save();
 });
 
@@ -839,7 +1043,7 @@ function settingsModal(){
   var c=document.getElementById("s_clear");
   c.onclick=function(){
     if(c.dataset.s!=="1"){c.dataset.s="1";c.querySelector(".sr-t").textContent="Tocca ancora: cancella TUTTI gli esercizi";return}
-    S.days.forEach(function(d){d.ex=[]});S.cur=0;UI.sel={};save();closeM();render();gcPhotos();
+    S.days.forEach(function(d){d.ex=[]});S.cur=0;UI.sel={};UI.vslide={};save();closeM();render();gcPhotos();
   };
 }
 document.getElementById("settings").onclick=settingsModal;
@@ -849,7 +1053,7 @@ var TH_DEF={c1:"#ff5a1f",c2:"#ff2d72",mode:"auto",bg:"#f3f4f8"};
 function theme(){S.theme=S.theme||{};for(var k in TH_DEF)if(S.theme[k]===undefined)S.theme[k]=TH_DEF[k];return S.theme}
 function lum(hex){var h=hex.replace("#","");if(h.length===3)h=h.split("").map(function(c){return c+c}).join("");return (0.299*parseInt(h.substr(0,2),16)+0.587*parseInt(h.substr(2,2),16)+0.114*parseInt(h.substr(4,2),16))/255}
 function applyTheme(){
-  var t=theme(),r=document.documentElement,b=document.body;
+  var t=theme(),r=document.documentElement;
   r.style.setProperty("--ac",t.c1);r.style.setProperty("--ac2",t.c2);
   r.style.removeProperty("--bg");
   if(t.mode==="light"||t.mode==="dark")r.setAttribute("data-theme",t.mode);
@@ -873,7 +1077,6 @@ function themeModal(){
   document.getElementById("t_reset").onclick=function(){S.theme=null;applyTheme();save();themeModal()};
   document.getElementById("t_ok").onclick=settingsModal;
 }
-/* Pulsante musica */
 
 function openLink(u){try{var a=document.createElement("a");a.href=u;a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove()}catch(e){}}
 function musicModal(){
@@ -899,9 +1102,8 @@ document.getElementById("bkpick").onchange=function(ev){
   r.onload=function(){
     var bad=function(){bmsg("File non valido: scegli il file di backup (allenamento-gg-mm-aaaa.json).")},n;
     try{n=JSON.parse(r.result);if(!n||!Array.isArray(n.days)||!n.days.length)throw 0}catch(e){bad();return}
-    /* le foto del file diventano file dell'archivio, poi si sostituisce la scheda */
     packPhotos(n).then(function(){
-      var mu=S.music;S=n;S.cur=0;if(!S.music&&mu)S.music=mu;normalize();UI.sel={};UI.hist={};UI.note={};save();flush();setLastFile(S.ts);applyTheme();render();bmsg("Dati ripristinati dal file.");gcPhotos();
+      var mu=S.music;S=n;S.cur=0;if(!S.music&&mu)S.music=mu;normalize();UI.sel={};UI.hist={};UI.note={};UI.vslide={};save();flush();setLastFile(S.ts);applyTheme();render();bmsg("Dati ripristinati dal file.");gcPhotos();
     }).catch(bad);
   };
   r.readAsText(f);
@@ -909,7 +1111,6 @@ document.getElementById("bkpick").onchange=function(ev){
 
 function dlFile(f){var u=URL.createObjectURL(f),a=document.createElement("a");a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000)}
 document.getElementById("bkfile").onclick=function(){
-
   var d=new Date(),p2=function(n){return(n<10?"0":"")+n},fn="allenamento-"+p2(d.getDate())+"-"+p2(d.getMonth()+1)+"-"+d.getFullYear()+".json";
   function done(m){setLastFile(S.ts||0);banner();bmsg(m)}
   backupJson().then(function(json){
@@ -929,11 +1130,8 @@ function schedaIniziale(){
   ]};
 }
 
-/* Riordino esercizi con le frecce (▲▼ sono data-act="mv", gestite dal gestore unico della lista) */
-/* In riordino servono tutti gli esercizi visibili */
 document.getElementById("reorder").onclick=function(){UI.ro=!UI.ro;this.textContent=UI.ro?"Fine":"Riordina";setFilter(UI.ro?"all":"todo");renderList()};
 
-/* Scelta manuale dell'icona: tocca l'icona dell'esercizio */
 var GRP=[["petto","Petto"],["schiena","Schiena"],["spalle","Spalle"],["gambe","Gambe"],["bicipiti","Bicipiti"],["tricipiti","Tricipiti"],["braccia","Braccia"],["addome","Addome"],["cardio","Cardio"],["altro","Altro"]];
 function iconModal(e){
   sheet.innerHTML='<b style="font-size:19px">Icona di '+esc(e.name)+'</b><div class="meta">Scegli il gruppo: icona e colore cambiano subito.</div><div class="qs" id="ipk"></div>'
@@ -950,9 +1148,6 @@ function iconModal(e){
   if(cl)cl.onclick=function(){delete e.icon;clearImg(e);save();closeM();refresh(e)};
 }
 
-
-
-/* Data di inizio (tocca il titolo) e parti del corpo per giorno */
 function startModal(){
   sheet.innerHTML='<b style="font-size:19px">Data di inizio scheda</b><label>Data<input type="date" id="st_d"></label><div class="row"><button class="btn sec" id="st_c" style="flex:1">Annulla</button><button class="btn" id="st_ok" style="flex:1">Salva</button></div>';
   document.getElementById("st_d").value=S.start||"";
@@ -961,18 +1156,19 @@ function startModal(){
   document.getElementById("st_ok").onclick=function(){S.start=document.getElementById("st_d").value;save();closeM();renderBar()};
 }
 var h1=document.querySelector("header h1");h1.style.cursor="pointer";h1.onclick=startModal;
-
 var sb0=document.getElementById("sub");sb0.style.cursor="pointer";sb0.onclick=startModal;
 
-/* Storico completo con ricerca per esercizio */
+/* Storico completo: include sia gli esercizi principali sia le varianti effettivamente svolte */
 function allHistory(q){
   var k=function(s){return String(s).toLowerCase().trim()},qq=k(q||""),groups={};
-  S.days.forEach(function(d){d.ex.forEach(function(e){
-    if(!e.h.length)return;
-    if(qq&&k(e.name).indexOf(qq)<0)return;
-    var key=k(e.name);
-    var g=groups[key]||(groups[key]={name:e.name,rows:[],cardio:(e.mode?e.mode==="cardio":kind(e.name)==="cardio")});
-    e.h.forEach(function(x){g.rows.push({d:x.d,w:x.w,day:d.name})});
+  S.days.forEach(function(d){d.ex.forEach(function(root){
+    allVariants(root).forEach(function(e){
+      if(!e.h.length)return;
+      if(qq&&k(e.name).indexOf(qq)<0)return;
+      var key=k(e.name);
+      var g=groups[key]||(groups[key]={name:e.name,rows:[],cardio:(e.mode?e.mode==="cardio":kind(e.name)==="cardio")});
+      e.h.forEach(function(x){g.rows.push({d:x.d,w:x.w,day:d.name})});
+    });
   })});
   return Object.keys(groups).map(function(key){var g=groups[key];g.rows.sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:0});return g});
 }
@@ -989,8 +1185,6 @@ function andamentoModal(){
 }
 document.getElementById("andamento").onclick=andamentoModal;
 
-/* Storico completo: elenco di tutti gli esercizi con ricerca; tocca un esercizio per vedere grafico e pesi */
-/* Grafico a punti: una colonna per giorno (stesso giorno = stessa colonna), peso scritto su ogni punto */
 function lineChart(rows,u){
   var seen={},P=[];
   rows.forEach(function(r){var k=r.d+"|"+r.w;if(!seen[k]){seen[k]=1;P.push(r)}});
@@ -1038,11 +1232,11 @@ function histModal(){
   hq.oninput=list;list();
 }
 
-/* Calendario delle presenze */
+/* Calendario delle presenze (conta anche le varianti) */
 var CAL={y:0,m:0};
 function pad2(n){return String(n).padStart(2,"0")}
 function dkey(dt){return dt.getFullYear()+"-"+pad2(dt.getMonth()+1)+"-"+pad2(dt.getDate())}
-function workoutSet(){var s={};S.days.forEach(function(d){d.ex.forEach(function(e){e.h.forEach(function(x){s[x.d]=true})})});return s}
+function workoutSet(){var s={};S.days.forEach(function(d){d.ex.forEach(function(e){allVariants(e).forEach(function(v){v.h.forEach(function(x){s[x.d]=true})})})});return s}
 function weekHas(set,mon){for(var i=0;i<7;i++){var x=new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+i);if(set[dkey(x)])return true}return false}
 function weekCount(set,mon){var n=0;for(var i=0;i<7;i++){var x=new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+i);if(set[dkey(x)])n++}return n}
 function mondayOf(dt){var x=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
@@ -1078,8 +1272,7 @@ function calModal(){
   paint();
 }
 
-
-/* Peso corporeo: solo peso, grafico sotto il form */
+/* Peso corporeo */
 function bodyModal(){
   S.body=S.body||[];
   sheet.innerHTML='<b style="font-size:19px">Peso corporeo</b>'
@@ -1116,12 +1309,9 @@ function bodyModal(){
   paint();
 }
 
-
 idb("readonly",function(st){return st.get(KEY)}).then(function(v){return idb("readonly",function(st){return st.get("scheda-lastfile")}).then(function(l){return loadPhotos().then(function(){load(v);S.cur=suggestedDay();if(l)DEV.lastFile=l;else if(DEV.lastFile)setLastFile(DEV.lastFile);applyTheme();render();restoreTimer();watchClock();migratePhotos()})})}).catch(function(){document.getElementById("list").textContent="Non riesco a leggere i dati: chiudi e riapri l’app."});
-/* Cambio giorno, ora legale/solare o fuso: ridisegna */
 function watchClock(){var k=function(){return today()+new Date().getTimezoneOffset()},last=k(),chk=function(){if(k()!==last){last=k();S.cur=suggestedDay();render()}};setInterval(chk,15000);["focus","pageshow"].forEach(function(n){window.addEventListener(n,chk)});document.addEventListener("visibilitychange",chk)}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
-/* Service worker (app installabile e uso offline) */
 if("serviceWorker" in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("./sw.js").catch(function(){})});
 </script>
 
