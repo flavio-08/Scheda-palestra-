@@ -16,7 +16,7 @@
 | 📈 **Progressi** | Storico pesi, calendario presenze e peso corporeo |
 | 🚀 **Aumento peso** | Ti suggerisce quando è il momento di salire |
 | 🎧 **Musica** | La tua playlist a un tocco |
-| 🎨 **Personalizzazione** | Colori, tema chiaro o scuro, sfondo e foto |
+| 🎨 **Personalizzazione** | Colori, tema chiaro o scuro e foto degli esercizi |
 
 ## 📲 Installazione su iPhone
 
