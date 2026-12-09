@@ -451,7 +451,26 @@ function syncToday(e){
     else l.s=s;
     l.w=topW(e);
   }
-  else if(!l.s){l.w=e.w;if(isC(e))l.m=Math.max(1,parseInt(e.sets,10)||1);}
+  else if(!l.s){l.w=e.w;if(isC(e))l.m=cardioDoneMin(e);}
+}
+function cardioMinRange(e){
+  var base=Math.max(1,parseInt(e.sets,10)||10);
+  if(e.cm&&parseInt(e.cm.lo,10)>0){
+    var lo=Math.max(1,parseInt(e.cm.lo,10));
+    var hi=parseInt(e.cm.hi,10)>0?Math.max(lo,parseInt(e.cm.hi,10)):lo;
+    return {lo:lo,hi:hi};
+  }
+  return {lo:base,hi:base};
+}
+function cardioMinTxt(e){
+  var r=cardioMinRange(e);
+  return r.lo===r.hi?(r.lo+" min"):(r.lo+"/"+r.hi+" min");
+}
+function cardioDoneMin(e){
+  if(e.doneMin!==undefined&&e.doneMin!==null&&parseInt(e.doneMin,10)>0)return Math.max(1,parseInt(e.doneMin,10));
+  var last=e.h&&e.h.length?e.h[e.h.length-1]:null;
+  if(last&&last.m&&parseInt(last.m,10)>0)return Math.max(1,parseInt(last.m,10));
+  return cardioMinRange(e).lo;
 }
 function repList(e){return e.rl&&e.rl.length>1?e.rl:e.reps2?[e.reps,e.reps2]:[e.reps]}
 function repsTxt(e){return repList(e).join("/")}
@@ -517,13 +536,13 @@ function slideHtml(e,root,vIdx){
     var doneOther=!fatto?doneItemToday(root):null;
     var curW=hs&&sl>=0?wAt(e,sl):e.w;
     var curR=hs&&sl>=0?repAt(e,sl):e.reps;
-    var curMin=Math.max(1,parseInt(e.sets,10)||1);
+    var curMin=cardioDoneMin(e),cTarget=cardioMinTxt(e);
     var repCtrl=c
-      ?'<div class="ctrl-group"><button type="button" class="step" data-act="tminus" aria-label="Diminuisci minuti">−</button><span class="rval" aria-label="Minuti">'+esc(curMin)+'</span><span class="kg">min</span><button type="button" class="step" data-act="tplus" aria-label="Aumenta minuti">+</button></div>'
+      ?'<div class="ctrl-group"><button type="button" class="step" data-act="tminus" aria-label="Diminuisci minuti fatti">−</button><span class="rval" aria-label="Minuti fatti">'+esc(curMin)+'</span><span class="kg">min</span><button type="button" class="step" data-act="tplus" aria-label="Aumenta minuti fatti">+</button></div>'
       :'<div class="ctrl-group"><button type="button" class="step" data-act="rminus" aria-label="Diminuisci ripetizioni">−</button><span class="rval" aria-label="Ripetizioni">'+esc(curR)+'</span><span class="kg">rip</span><button type="button" class="step" data-act="rplus" aria-label="Aumenta ripetizioni">+</button></div>';
     return '<div class="vslide" data-eid="'+e.id+'"><div class="head">'
     +'<button class="ic" data-act="iconpick" style="--c:'+COL[k]+'" aria-label="Cambia foto">'+(photoUrl(e.img)?'<img src="'+photoUrl(e.img)+'" alt="">':'<svg viewBox="0 0 48 48" '+P+'>'+ICONS[k]+'</svg>')+'<b><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg></b></button>'
-    +'<div class="hb"><div class="name">'+esc(e.name)+'</div>'+'<div class="chips">'+(c&&!hs?'<span class="chip"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg> '+curMin+' min</span>':'')+(c?'':'<span class="chip">'+tgtTxt(e)+'</span>')+(e.rest?'<button class="chip rest" data-act="rest"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg> Pausa '+fmtT(e.rest)+'</button>':'')+'</div></div>'
+    +'<div class="hb"><div class="name">'+esc(e.name)+'</div>'+'<div class="chips">'+(c&&!hs?'<span class="chip"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg> '+esc(cTarget)+'</span>':'')+(c?'':'<span class="chip">'+tgtTxt(e)+'</span>')+(e.rest?'<button class="chip rest" data-act="rest"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg> Pausa '+fmtT(e.rest)+'</button>':'')+'</div></div>'
     +'<button class="more" data-act="edit" aria-label="Modifica">✎</button>'
     +(UI.ro&&vIdx===-1?'<div style="display:grid;gap:4px;flex:none"><button class="more mv" data-act="mv" data-d="-1" aria-label="Sposta su" style="height:30px;width:30px;font-size:14px">▲</button><button class="more mv" data-act="mv" data-d="1" aria-label="Sposta giù" style="height:30px;width:30px;font-size:14px">▼</button></div>':'')+'</div>'
     +(doneOther?'<div class="meta" style="margin-top:8px;color:var(--ok);font-weight:700">✓ Oggi hai svolto la variante: '+esc(doneOther.name)+'</div>':'')
@@ -644,7 +663,7 @@ function slideTarget(b,card){
 
 function bump(e,dir){var o=topW(e);adjW(e,selOf(e),null,dir*stepOf(e));syncToday(e);save();refresh(e);liveUp(e,o)}
 function bumpReps(e,dir){adjReps(e,selOf(e),dir);syncToday(e);save();refresh(e)}
-function bumpTime(e,dir){e.sets=Math.max(1,(parseInt(e.sets,10)||1)+dir);syncToday(e);save();refresh(e)}
+function bumpTime(e,dir){e.doneMin=Math.max(1,cardioDoneMin(e)+dir);syncToday(e);save();refresh(e)}
 var ACT={
   vgo:function(root,b,c){
     var idx=+b.dataset.vi,tr=c.querySelector(".vtrack");
@@ -671,7 +690,7 @@ var ACT={
     if(was&&le.s){entryModal(e,e.h.length-1);return}
     if(hasSer(e)){var en={d:t,w:topW(e),s:seriesOf(e)};if(was)e.h[e.h.length-1]=en;else e.h.push(en);save();refresh(e)}
     else if(was&&le.w===v){e.h.pop();save();refresh(e);if(T&&T.name===e.name)stopTimer()}
-    else{setW(e,v);var ent={d:t,w:v};if(isC(e))ent.m=Math.max(1,parseInt(e.sets,10)||1);if(was)e.h[e.h.length-1]=ent;else e.h.push(ent);save();refresh(e)}
+    else{setW(e,v);var ent={d:t,w:v};if(isC(e))ent.m=cardioDoneMin(e);if(was)e.h[e.h.length-1]=ent;else e.h.push(ent);save();refresh(e)}
   },
   sets:function(e){var li=e.h.length-1;entryModal(e,li>=0&&e.h[li].d===today()?li:-1)},
   rest:function(e){startTimer(e)},
@@ -817,7 +836,7 @@ function entryModal(e,idx){
     if(e.h.some(function(x,i){return x.d===d&&i!==idx})){msg.textContent="C’è già una registrazione in quella data: aprila dallo storico e modificala.";return}
     var ent={d:d,w:Math.max(...out.map(function(r){return r.w}))};
     if(!c&&(out.length>1||out[0].r))ent.s=out;
-    if(c)ent.m=Math.max(1,parseInt(e.sets,10)||1);
+    if(c){var dm=Math.max(1,parseInt(e.sets,10)||1);ent.m=dm;e.doneMin=dm;}
     if(old)e.h[idx]=ent;else e.h.push(ent);
     e.h.sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0});
     if(e.h[e.h.length-1]===ent&&!hasSer(e))setW(e,ent.w);
@@ -855,7 +874,7 @@ function exModal(e,parentRoot){
   +'<div class="pv"><div class="ic" id="pv" style="--c:'+COL[kind(e.name)]+'">'+(photoUrl(e.img)?'<img src="'+photoUrl(e.img)+'" alt="">':iconSvg(e.name))+'</div><div class="meta">L’icona si sceglie da sola in base al nome. Toccala nella scheda per usare una tua foto.</div></div>'
   +'<div class="qs" id="f_type"><span class="meta" style="width:100%">Tipo di esercizio</span><button class="chip" data-tm="rep">Ripetizioni</button><button class="chip" data-tm="cardio">Velocità / tempo</button></div>'
   +'<label>Nome<input id="f_name" value="'+esc(e.name)+'" placeholder="'+(isVar?'Es. Panca piana con manubri':'Es. Lat machine')+'" autocapitalize="sentences"></label><div class="meta" id="f_hint" style="margin-top:-6px"></div>'
-  +'<div class="g2" id="g_top" style="grid-template-columns:1fr 1fr 1fr 1fr"><label><span id="l_sets">Serie</span><input id="f_sets" type="number" inputmode="numeric" value="'+(isC(e)?e.sets:nEx(e))+'"></label><label id="l_tg1"><span>Rip. da</span><input id="f_tglo" type="text" inputmode="text" autocapitalize="words" placeholder="12 o Max" value="'+tgtVals(e).lo+'"></label><label id="l_tg2"><span>Rip. a</span><input id="f_tghi" type="text" inputmode="text" autocapitalize="words" placeholder="15 o Max" value="'+tgtVals(e).hi+'"></label><label><span id="l_w">Peso (kg)</span><input id="f_w" type="number" inputmode="decimal" step="0.5" value="'+e.w+'"></label></div>'
+  +'<div class="g2" id="g_top" style="grid-template-columns:1fr 1fr 1fr 1fr"><label id="l_sets_box"><span id="l_sets">Serie</span><input id="f_sets" type="number" inputmode="numeric" value="'+(isC(e)?e.sets:nEx(e))+'"></label><label id="l_tg1"><span id="l_tg1_t">Rip. da</span><input id="f_tglo" type="text" inputmode="text" autocapitalize="words" placeholder="12 o Max" value="'+(isC(e)?cardioMinRange(e).lo:tgtVals(e).lo)+'"></label><label id="l_tg2"><span id="l_tg2_t">Rip. a</span><input id="f_tghi" type="text" inputmode="text" autocapitalize="words" placeholder="15 o Max" value="'+(isC(e)?cardioMinRange(e).hi:tgtVals(e).hi)+'"></label><label><span id="l_w">Peso (kg)</span><input id="f_w" type="number" inputmode="decimal" step="0.5" value="'+e.w+'"></label></div>'
   +'<label id="l_reps"><div class="rr" id="rr">'+Array.apply(null,Array(isC(e)?1:nEx(e))).map(function(_,i){var r=repAt(e,i);return '<div class="rp"><div class="un" data-u="rip"><input class="rb"'+(i?'':' id="f_reps"')+' type="number" inputmode="numeric" value="'+r+'" aria-label="Ripetizioni"></div><div class="un" data-u="kg"><input class="wb" type="number" inputmode="decimal" step="0.5" value="'+wAt(e,i)+'" aria-label="Peso in kg"></div><button type="button" class="rm">Elimina</button></div>'}).join("")+'<button type="button" class="chip" id="rr_add" aria-label="Aggiungi serie">+</button></div></label>'
   +'<label>Pausa tra le serie (secondi)<input id="f_rest" type="number" inputmode="numeric" value="'+e.rest+'"></label><div class="qs">'+qs+'</div>'
   +'<label><span>Passo dei pulsanti +/− (<span id="l_st">kg</span>)</span><input id="f_step" type="number" inputmode="decimal" step="0.25" value="'+stepOf(e)+'"></label>'
@@ -869,9 +888,19 @@ function exModal(e,parentRoot){
   document.getElementById("f_step").oninput=function(){stTouched=true};
   function upd(){
     var on=isCardio(nm.value),cur=UI.mode||(on?"cardio":"rep");
-    document.getElementById("l_sets").textContent=on?"Minuti":"Serie";
+    document.getElementById("l_sets_box").style.display=on?"none":"";
+    document.getElementById("l_tg1_t").textContent=on?"Minuti da":"Rip. da";
+    document.getElementById("l_tg2_t").textContent=on?"Minuti a":"Rip. a";
+    var loIn=document.getElementById("f_tglo"),hiIn=document.getElementById("f_tghi");
+    if(on){
+      loIn.setAttribute("type","number");loIn.setAttribute("inputmode","numeric");loIn.setAttribute("min","1");loIn.setAttribute("placeholder","20");
+      hiIn.setAttribute("type","number");hiIn.setAttribute("inputmode","numeric");hiIn.setAttribute("min","1");hiIn.setAttribute("placeholder","30");
+    }else{
+      loIn.setAttribute("type","text");loIn.setAttribute("inputmode","text");loIn.removeAttribute("min");loIn.setAttribute("placeholder","12 o Max");
+      hiIn.setAttribute("type","text");hiIn.setAttribute("inputmode","text");hiIn.removeAttribute("min");hiIn.setAttribute("placeholder","15 o Max");
+    }
     document.getElementById("l_w").textContent=on?"Velocità (km/h)":"Peso (kg)";
-    document.getElementById("l_reps").style.display=on?"none":"";document.getElementById("l_tg1").style.display=on?"none":"";document.getElementById("l_tg2").style.display=on?"none":"";document.getElementById("g_top").style.gridTemplateColumns=on?"1fr 1fr":"1fr 1fr 1fr 1fr";
+    document.getElementById("l_reps").style.display=on?"none":"";document.getElementById("l_tg1").style.display="";document.getElementById("l_tg2").style.display="";document.getElementById("g_top").style.gridTemplateColumns="1fr 1fr 1fr";
     if(on){var bx=document.querySelectorAll("#rr .rp");bx.forEach(function(x,i){if(i)x.remove()});bx[0].querySelector(".rb").value="1"}
     document.getElementById("l_st").textContent=on?"km/h":"kg";
     if(!stTouched)document.getElementById("f_step").value=on?0.5:2.5;
@@ -933,9 +962,21 @@ function exModal(e,parentRoot){
     var o=isNew?(isVar?{id:uid(),h:[],img:""}:{id:uid(),h:[],img:"",vars:[]}):e;
     o.name=n;var pr=[].map.call(rr.querySelectorAll(".rp"),function(q){return {r:parseInt(q.querySelector(".rb").value),w:parseFloat(String(q.querySelector(".wb").value).replace(",","."))}}).filter(function(x){return x.r>0});
     if(!pr.length)pr=[{r:1,w:NaN}];o.reps=pr[0].r;delete o.reps2;
-    var cd=isCardio(n);o.sets=cd?(parseInt(document.getElementById("f_sets").value)||1):pr.length;
-    if(!cd&&pr.some(function(x){return x.r!==pr[0].r}))o.rl=pr.map(function(x){return x.r});else delete o.rl;
-    if(!cd){var tgl=parseRp(document.getElementById("f_tglo").value),tgh=parseRp(document.getElementById("f_tghi").value);if(rpOk(tgl))o.tg={lo:tgl,hi:rpOk(tgh)?tgh:tgl};else delete o.tg}else delete o.tg;
+    var cd=isCardio(n);
+    if(cd){
+      var cLo=Math.max(1,parseInt(document.getElementById("f_tglo").value,10)||parseInt(document.getElementById("f_sets").value,10)||10);
+      var cHiRaw=parseInt(document.getElementById("f_tghi").value,10);
+      var cHi=cHiRaw>0?Math.max(cLo,cHiRaw):cLo;
+      o.cm={lo:cLo,hi:cHi};
+      o.sets=cLo;
+      if(!o.doneMin)o.doneMin=cLo;
+      delete o.rl;delete o.tg;
+    }else{
+      delete o.cm;delete o.doneMin;
+      o.sets=pr.length;
+      if(pr.some(function(x){return x.r!==pr[0].r}))o.rl=pr.map(function(x){return x.r});else delete o.rl;
+      var tgl=parseRp(document.getElementById("f_tglo").value),tgh=parseRp(document.getElementById("f_tghi").value);if(rpOk(tgl))o.tg={lo:tgl,hi:rpOk(tgh)?tgh:tgl};else delete o.tg;
+    }
     o.w=parseFloat(String(document.getElementById("f_w").value).replace(",","."))||0;
     o.rest=isNaN(parseInt(document.getElementById("f_rest").value))?90:Math.max(0,parseInt(document.getElementById("f_rest").value));o.note=document.getElementById("f_note").value.trim();
     var pw=o.w,wl=pr.map(function(x,i){if(i&&!isNaN(x.w))pw=x.w;return pw});
