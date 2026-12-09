@@ -1,29 +1,50 @@
-<p align="center"><img src="icon-512.png" width="120" alt="Icona La mia scheda"></p>
-
+<p align="center">
+<img src="icon-512.png" width="128" alt="Logo La mia scheda" style="border-radius: 28px;">
+</p>
 <h1 align="center">La mia scheda</h1>
+<p align="center">
+<strong>Il tuo diario di allenamento, sempre in tasca.</strong>
 
-<p align="center"><b>La tua scheda di palestra, sempre in tasca.</b><br>Semplice, veloce e funziona anche senza internet.</p>
+Veloce, leggero, personalizzabile e pronto anche <strong>senza connessione internet</strong>.
+</p>
+<p align="center">
+<a href="#-funzionalità">Funzionalità</a> •
+<a href="#-installazione">Installazione</a> •
+<a href="#-dati-e-backup">Dati e backup</a>
+</p>
+✨ Funzionalità
+Funzione
+Cosa fa
+🏋️ Scheda a giorni
+Organizza i tuoi giorni di allenamento con serie, ripetizioni, carichi, pause e note.
+🧠 Suggerimento giorno
+Capisce cosa hai già allenato nella settimana e ti propone la scheda che ti manca.
+⇄ Varianti al volo
+Se l'attrezzo è occupato, scorri sulla card per creare o usare una variante con storico separato.
+🏃 Modalità cardio
+Imposta il range di minuti previsto e regola con + e − i minuti svolti e la velocità.
+✅ Filtri rapidi
+Passa in un attimo tra Da fare, Completati e Tutti per tenere il ritmo in sala.
+⏱️ Timer di recupero
+Parte con un tocco e ti avvisa a fine pausa con suono, vibrazione e notifica.
+📈 Storico e andamento
+Controlla grafici di pesi e velocità, nuovi record, calendario presenze e peso corporeo.
+🚀 Aumento carico
+Ti suggerisce quando hai completato il target ed è il momento di salire.
+🎧 Musica a portata di mano
+Collega la tua playlist preferita e aprila subito mentre ti alleni.
+🎨 Stile su misura
+Scegli colori, tema chiaro/scuro o sfondo personalizzato e aggiungi foto ai tuoi esercizi.
 
----
-
-## ✨ Cosa fa
-
-| | |
-|---|---|
-| 🏋️ **Scheda a giorni** | Esercizi, serie, ripetizioni, pesi e note |
-| ✅ **Da fare e completati** | Registri un esercizio e passa tra i completati |
-| ⏱️ **Timer di recupero** | Con suono a fine pausa (ad app aperta) |
-| 📈 **Progressi** | Storico pesi, calendario presenze e peso corporeo |
-| 🚀 **Aumento peso** | Ti suggerisce quando è il momento di salire |
-| 🎧 **Musica** | La tua playlist a un tocco |
-| 🎨 **Personalizzazione** | Colori, tema chiaro o scuro e foto degli esercizi |
-
-## 📲 Installazione su iPhone
-
-1. Apri il link dell'app in **Safari**.
-2. Tocca **Condividi**.
-3. Scegli **Aggiungi alla schermata Home**.
-
-## 💾 I tuoi dati
-
-I dati restano **solo sul tuo dispositivo**. Salva ogni tanto una copia da **Impostazioni > Salva su file** e recuperala con **Ripristina da file**.
+📲 Installazione
+Puoi usarlo subito dal browser oppure installarlo come app sulla schermata Home:
+Su iPhone e iPad
+1. Apri il link dell'app in Safari.
+2. Tocca il pulsante Condividi.
+3. Seleziona Aggiungi alla schermata Home.
+Su Android
+1. Apri il link dell'app in Chrome.
+2. Tocca il menu in alto a destra (⋮).
+3. Scegli Installa app oppure Aggiungi a schermata Home.
+💾 Dati e backup
+Tutti i tuoi allenamenti, le foto e i progressi restano salvati in locale sul tuo dispositivo per funzionare anche offline.
