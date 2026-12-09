@@ -287,6 +287,18 @@ function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()
 function showDate(iso){var p=iso.split("-");return p[2]+"/"+p[1]+"/"+p[0].slice(2)}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function day(){return S.days[S.cur]||S.days[0]}
+/* Giorno da aprire: se oggi hai già registrato, resti su quel giorno; altrimenti passi al successivo
+   a quello dell'ultimo allenamento (dopo l'ultimo giorno si riparte dal primo). Da una nuova settimana (lunedì) o senza storico: primo giorno */
+function weekStart(iso){var p=iso.split("-"),d=new Date(+p[0],+p[1]-1,+p[2]);d.setDate(d.getDate()-(d.getDay()+6)%7);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function suggestedDay(){
+  var last="",idx=0;
+  S.days.forEach(function(d,i){d.ex.forEach(function(e){e.h.forEach(function(x){if(x.d>last||(x.d===last&&i>idx)){last=x.d;idx=i}})})});
+  if(!last)return 0;
+  var t=today();
+  if(last===t)return idx;
+  if(weekStart(last)!==weekStart(t))return 0;
+  return idx+1<S.days.length?idx+1:0;
+}
 
 
 /* Icone disegnate, scelte in automatico dal nome */
@@ -1101,9 +1113,9 @@ function bodyModal(){
 }
 
 
-idb("readonly",function(st){return st.get(KEY)}).then(function(v){return idb("readonly",function(st){return st.get("scheda-lastfile")}).then(function(l){return loadPhotos().then(function(){load(v);if(l)DEV.lastFile=l;else if(DEV.lastFile)setLastFile(DEV.lastFile);applyTheme();render();restoreTimer();watchClock();migratePhotos()})})}).catch(function(){document.getElementById("list").textContent="Non riesco a leggere i dati: chiudi e riapri l’app."});
+idb("readonly",function(st){return st.get(KEY)}).then(function(v){return idb("readonly",function(st){return st.get("scheda-lastfile")}).then(function(l){return loadPhotos().then(function(){load(v);S.cur=suggestedDay();if(l)DEV.lastFile=l;else if(DEV.lastFile)setLastFile(DEV.lastFile);applyTheme();render();restoreTimer();watchClock();migratePhotos()})})}).catch(function(){document.getElementById("list").textContent="Non riesco a leggere i dati: chiudi e riapri l’app."});
 /* Cambio giorno, ora legale/solare o fuso: ridisegna */
-function watchClock(){var k=function(){return today()+new Date().getTimezoneOffset()},last=k(),chk=function(){if(k()!==last){last=k();render()}};setInterval(chk,15000);["focus","pageshow"].forEach(function(n){window.addEventListener(n,chk)});document.addEventListener("visibilitychange",chk)}
+function watchClock(){var k=function(){return today()+new Date().getTimezoneOffset()},last=k(),chk=function(){if(k()!==last){last=k();S.cur=suggestedDay();render()}};setInterval(chk,15000);["focus","pageshow"].forEach(function(n){window.addEventListener(n,chk)});document.addEventListener("visibilitychange",chk)}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 /* Service worker (app installabile e uso offline) */
 if("serviceWorker" in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("./sw.js").catch(function(){})});
