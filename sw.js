@@ -1,4 +1,4 @@
-const CACHE_NAME = 'la-mia-scheda-pwa-v8';
+const CACHE_NAME = 'la-mia-scheda-pwa-v11';
 const APP_SHELL = [
   './',
   './index.html',
