@@ -159,13 +159,19 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 @media(min-width:900px){body{padding-bottom:48px}.fab{right:max(24px,calc((100vw - 1180px)/2));bottom:24px}.timer{max-width:600px;left:auto;right:max(24px,calc((100vw - 1180px)/2))}.sheet{border-radius:24px;align-self:center;max-height:min(88vh,900px)}.modal{align-items:center;padding:20px}}
 @media(max-width:600px){header{margin:8px 10px 0;padding:17px;border-radius:20px}.tabs{padding-left:10px;padding-right:10px}.dayrow{padding-left:14px;padding-right:14px}.list{padding-left:10px;padding-right:10px;gap:10px}.filters{padding-left:10px;padding-right:10px}.vslide{padding:12px}.name{font-size:16px}.step{width:34px;height:38px;font-size:19px}.w,.rval{width:54px;height:38px;font-size:17px}.ctrl-box .btn{min-height:82px;padding:0 11px;font-size:14px}.sheet{padding-left:14px;padding-right:14px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+.mt{font-size:19px}.fx{flex:1}.fw{font-weight:600}.jb{justify-content:space-between}.g6{gap:6px}
+.hd{display:flex;flex-direction:column;align-items:flex-start;gap:10px}.hd h1{padding-right:56px}
+.g2.c2{grid-template-columns:1fr 1fr}input[type=color]{height:44px;padding:2px}
+.mvbox{display:grid;gap:4px;flex:none}.more.mv{height:30px;width:30px;font-size:14px}
+.cgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.cwk{text-align:center;font-size:12px;color:var(--mut)}#cs{line-height:1.6}
+.cd{padding:8px 0;border-radius:10px;font-weight:700;text-align:center;background:var(--chip)}.cd.on{background:var(--ac);color:#fff}.cd.today{outline:2px solid var(--tx)}
 </style>
 
 </head>
 <body>
-<header><button class="hb2" id="settings" aria-label="Impostazioni"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/><circle cx="12" cy="12" r="7"/></svg></button><div style="display:flex;flex-direction:column;align-items:flex-start;gap:10px"><h1 style="padding-right:56px"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12"/></svg> La mia scheda</h1><div class="row" style="gap:6px"><button class="hb2" id="music"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18v-5a8 8 0 0116 0v5"/><path d="M4 14h3v6H4zM17 14h3v6h-3z"/></svg> Musica</button></div></div><div class="sub" id="sub"></div><div class="save-status" id="saveStatus" data-state="idle" role="status" aria-live="polite"><span class="dot"></span><span id="saveStatusText">Dati presenti sul dispositivo</span><button id="retrySave" type="button" hidden>Riprova</button></div><div class="bar"><i id="barfill"></i></div></header>
+<header><button class="hb2" id="settings" aria-label="Impostazioni"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/><circle cx="12" cy="12" r="7"/></svg></button><div class="hd"><h1><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12"/></svg> La mia scheda</h1><div class="row g6"><button class="hb2" id="music"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18v-5a8 8 0 0116 0v5"/><path d="M4 14h3v6H4zM17 14h3v6h-3z"/></svg> Musica</button></div></div><div class="sub" id="sub"></div><div class="save-status" id="saveStatus" data-state="idle" role="status" aria-live="polite"><span class="dot"></span><span id="saveStatusText">Dati presenti sul dispositivo</span><button id="retrySave" type="button" hidden>Riprova</button></div><div class="bar"><i id="barfill"></i></div></header>
 <button class="unsaved" id="unsaved" hidden><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg> Modifiche non ancora salvate su file: tocca per fare il backup</button>
-<button id="andamento" class="card"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M7 15l4-5 3 3 5-7"/></svg> Andamento <span class="meta" style="font-weight:600">storico, presenze, peso corporeo ›</span></button>
+<button id="andamento" class="card"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M7 15l4-5 3 3 5-7"/></svg> Andamento <span class="meta fw">storico, presenze, peso corporeo ›</span></button>
 <div class="tabs" id="tabs"></div>
 <div class="dayrow"><span class="meta" id="dayinfo"></span><button class="link" id="reorder">Riordina</button><button class="link" id="editDay">Modifica giorno</button></div>
 <div class="filters" id="filters" role="group" aria-label="Filtra esercizi"><button class="filter" data-filter="todo" aria-pressed="true">Da fare</button><button class="filter" data-filter="done" aria-pressed="false">Completati</button><button class="filter" data-filter="all" aria-pressed="false">Tutti</button></div>
@@ -420,35 +426,18 @@ function seriesOf(e){var o=[],n=nEx(e);for(var i=0;i<n;i++)o.push({w:wAt(e,i),r:
 function topW(e){return hasSer(e)?Math.max.apply(null,seriesOf(e).map(function(s){return s.w})):e.w}
 
 /* Funzione condivisa per modificare un campo (peso o ripetizioni) su una serie o su tutte */
-function adjField(e,sel,getVal,setField,delta,minVal,roundStep){
-  var a=[],n=nEx(e);
+function adjField(e,sel,getVal,setField,delta,minVal){
+  var a=[],n=nEx(e),up=function(x){return Math.max(minVal,Math.round((x+delta)*100)/100)};
   for(var i=0;i<n;i++)a.push(getVal(i));
-  if(sel<0){
-    var d=delta;
-    a=a.map(function(x){
-      var nv=x+d;
-      if(roundStep)nv=Math.round(nv*100)/100;
-      return Math.max(minVal,nv);
-    });
-  }else{
-    var nv=a[sel]+delta;
-    if(roundStep)nv=Math.round(nv*100)/100;
-    a[sel]=Math.max(minVal,nv);
-  }
+  if(sel<0)a=a.map(up);else a[sel]=up(a[sel]);
   setField(a);
 }
 
 function adjW(e,sel,v,delta){
-  if(sel<0&&delta==null){
-    var cur0=wAt(e,0),d=v-cur0;
-    adjField(e,-1,function(i){return wAt(e,i)},function(a){
-      e.w=a[0];if(a.some(function(x){return x!==a[0]}))e.wl=a;else delete e.wl;
-    },d,0,true);
-    return;
-  }
+  var d=delta!=null?delta:v-wAt(e,Math.max(sel,0));
   adjField(e,sel,function(i){return wAt(e,i)},function(a){
     e.w=a[0];if(a.some(function(x){return x!==a[0]}))e.wl=a;else delete e.wl;
-  },delta!=null?delta:(v-wAt(e,sel)),0,true);
+  },d,0);
 }
 
 function adjReps(e,sel,delta){
@@ -470,7 +459,7 @@ function adjReps(e,sel,delta){
     delete e.reps2;
     if(out.some(function(x){return String(x)!==String(out[0])}))e.rl=out;
     else delete e.rl;
-  },delta,1,false);
+  },delta,1);
 }
 
 function setW(e,v){adjW(e,-1,v,null)}
@@ -575,7 +564,7 @@ function slideHtml(e,root,vIdx){
     +'<button class="ic" data-act="iconpick" style="--c:'+COL[k]+'" aria-label="Cambia foto">'+(photoUrl(e.img)?'<img src="'+photoUrl(e.img)+'" alt="">':iconSvg(k))+'<b><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg></b></button>'
     +'<div class="hb"><div class="name">'+esc(e.name)+'</div>'+'<div class="chips">'+(c&&!hs?'<span class="chip"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg> '+esc(cTarget)+'</span>':'')+(c?'':'<span class="chip">'+tgtTxt(e)+'</span>')+(e.rest?'<button class="chip rest" data-act="rest"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg> Pausa '+fmtT(e.rest)+'</button>':'')+'</div></div>'
     +'<button class="more" data-act="edit" aria-label="Modifica">✎</button>'
-    +(UI.ro&&vIdx===-1?'<div style="display:grid;gap:4px;flex:none"><button class="more mv" data-act="mv" data-d="-1" aria-label="Sposta su" style="height:30px;width:30px;font-size:14px">▲</button><button class="more mv" data-act="mv" data-d="1" aria-label="Sposta giù" style="height:30px;width:30px;font-size:14px">▼</button></div>':'')+'</div>'
+    +(UI.ro&&vIdx===-1?'<div class="mvbox"><button class="more mv" data-act="mv" data-d="-1" aria-label="Sposta su">▲</button><button class="more mv" data-act="mv" data-d="1" aria-label="Sposta giù">▼</button></div>':'')+'</div>'
     +(doneOther?'<div class="meta" style="margin-top:8px;color:var(--ok);font-weight:700">✓ Oggi hai svolto la variante: '+esc(doneOther.name)+'</div>':'')
     +(hs?'<div class="sps">'+seriesOf(e).map(function(s,i){return '<button class="sp'+(sl===i?' on':'')+'" data-act="selser" data-si="'+i+'"><small>Serie '+(i+1)+'</small><span class="sv"><span><b>'+s.r+'</b><small>Rip</small></span><i>×</i><span><b>'+fmt(s.w)+'</b><small>'+u+'</small></span></span></button>'}).join("")+'</div>':'')
     +(hs||c?'':'<div class="last">'+info+'</div>')
@@ -814,7 +803,6 @@ function startTimer(e){if(!e.rest)return;begin(Date.now()+e.rest*1000,e.rest,e.n
 function restoreTimer(){
   var o=LS.get("scheda-timer",null);if(o&&o.end>Date.now())begin(o.end,o.total,o.name,false);else LS.del("scheda-timer");
 }
-document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"){flush();return}if(T){tick();lockOn()}});
 function tick(){
   if(!T||T.done)return;
   var left=(T.end-Date.now())/1000,sec=Math.ceil(left);
@@ -845,12 +833,12 @@ function entryModal(e,idx){
   var c=isC(e),u=c?"km/h":"kg",old=idx>=0?e.h[idx]:null;
   var pre=!c&&old&&!old.s,rows=old&&old.s?old.s:c?[{w:old?old.w:e.w,r:""}]:Array.apply(null,Array(e.sets||3)).map(function(_,i){return {w:old?old.w:wAt(e,i),r:repAt(e,i)}});
   function rowHtml(r,i){return '<div class="setrow"><span class="meta">'+(c?'Valore':'Serie '+(i+1))+'</span><input data-sw type="number" inputmode="decimal" step="0.5" value="'+r.w+'" aria-label="'+u+'">'+(c?'':'<input data-sr type="number" inputmode="numeric" value="'+(r.r||"")+'" placeholder="rip" aria-label="Ripetizioni">')+'</div>'}
-  sheet.innerHTML='<b style="font-size:19px">'+(old?"Modifica registrazione":"Segna le serie")+' · '+esc(e.name)+'</b>'
+  sheet.innerHTML='<b class="mt">'+(old?"Modifica registrazione":"Segna le serie")+' · '+esc(e.name)+'</b>'
   +'<label>Data<input type="date" id="en_d" value="'+(old?old.d:today())+'"></label>'
   +'<div class="meta">'+(c?'Velocità (km/h).':'Peso (kg) e ripetizioni di ogni serie. Nel grafico conta il peso più alto.'+(pre?' Qui vedi le serie e le ripetizioni della scheda ('+(e.sets||3)+' × '+repsTxt(e)+'): correggi quelle che erano diverse.':''))+'</div><div id="en_rows" style="display:grid;gap:8px">'+rows.map(rowHtml).join("")+'</div>'
   +(c?'':'<button class="chip" id="en_add" style="justify-self:start">+ Serie</button>')
   +'<div class="meta" id="en_msg"></div>'
-  +'<div class="row"><button class="btn sec" id="en_c" style="flex:1">Annulla</button><button class="btn" id="en_ok" style="flex:1">Salva</button></div>'
+  +'<div class="row"><button class="btn sec fx" id="en_c">Annulla</button><button class="btn fx" id="en_ok">Salva</button></div>'
   +(old?'<button class="btn del" id="en_del">Elimina registrazione</button>':'');
   modal.classList.add("show");
   var ad=document.getElementById("en_add");
@@ -900,7 +888,7 @@ function exModal(e,parentRoot){
   UI.mode=e.mode||null;
   var title=isVar?(isNew?"Nuova variante di "+parentRoot.name:"Modifica variante"):(isNew?"Nuovo esercizio":"Modifica esercizio");
   var qs=[45,60,90,120,180].map(function(s){return '<button class="chip" data-q="'+s+'">'+fmtT(s)+'</button>'}).join("");
-  sheet.innerHTML='<b style="font-size:19px">'+esc(title)+'</b>'
+  sheet.innerHTML='<b class="mt">'+esc(title)+'</b>'
   +(isVar?'<div class="meta">Collegata a <b>'+esc(parentRoot.name)+'</b>. Ha pesi e storico indipendenti.</div>':'')
   +'<div class="pv"><div class="ic" id="pv" style="--c:'+COL[kindOf(e)]+'">'+(photoUrl(e.img)?'<img src="'+photoUrl(e.img)+'" alt="">':iconSvg(kindOf(e)))+'</div><div class="meta">L’icona si sceglie da sola in base al nome. Toccala nella scheda per usare una tua foto.</div></div>'
   +'<div class="qs" id="f_type"><span class="meta" style="width:100%">Tipo di esercizio</span><button class="chip" data-tm="rep">Ripetizioni</button><button class="chip" data-tm="cardio">Velocità / tempo</button></div>'
@@ -910,7 +898,7 @@ function exModal(e,parentRoot){
   +'<label>Pausa tra le serie (secondi)<input id="f_rest" type="number" inputmode="numeric" value="'+e.rest+'"></label><div class="qs">'+qs+'</div>'
   +'<label><span>Passo dei pulsanti +/− (<span id="l_st">kg</span>)</span><input id="f_step" type="number" inputmode="decimal" step="0.25" value="'+stepOf(e)+'"></label>'
   +'<label>Nota<textarea id="f_note" rows="3" placeholder="Es. sedile al 4, presa stretta">'+esc(e.note||"")+'</textarea></label>'
-  +'<div class="row"><button class="btn sec" id="m_cancel" style="flex:1">Annulla</button><button class="btn" id="m_ok" style="flex:1">Salva</button></div>'
+  +'<div class="row"><button class="btn sec fx" id="m_cancel">Annulla</button><button class="btn fx" id="m_ok">Salva</button></div>'
   +(!isNew&&e.img?'<button class="btn sec" id="m_noimg">Rimuovi la mia foto</button>':"")
   +(isNew?"":'<button class="btn del" id="m_del">'+(isVar?'Elimina variante':'Elimina esercizio')+'</button>');
   modal.classList.add("show");
@@ -1044,8 +1032,8 @@ function exModal(e,parentRoot){
 }
 function dayModal(){
   var d=day();
-  sheet.innerHTML='<b style="font-size:19px">Modifica giorno</b><label>Nome<input id="d_name" value="'+esc(d.name)+'"></label><label>Parti del corpo allenate<input id="d_body" placeholder="Es. petto, tricipiti" value="'+esc(d.body||"")+'"></label>'
-  +'<div class="row"><button class="btn sec" id="d_cancel" style="flex:1">Annulla</button><button class="btn" id="d_ok" style="flex:1">Salva</button></div>'
+  sheet.innerHTML='<b class="mt">Modifica giorno</b><label>Nome<input id="d_name" value="'+esc(d.name)+'"></label><label>Parti del corpo allenate<input id="d_body" placeholder="Es. petto, tricipiti" value="'+esc(d.body||"")+'"></label>'
+  +'<div class="row"><button class="btn sec fx" id="d_cancel">Annulla</button><button class="btn fx" id="d_ok">Salva</button></div>'
   +(S.days.length>1?'<button class="btn del" id="d_del">Elimina giorno</button>':"");
   modal.classList.add("show");
   document.getElementById("d_cancel").onclick=closeM;
@@ -1139,11 +1127,11 @@ function setT(p){S.theme=Object.assign(theme(),p);applyTheme();save()}
 function themeModal(){
   modal.classList.remove("page");
   var t=theme(),pre=[["Fuoco","#ff5a1f","#ff2d72"],["Oceano","#0ea5e9","#6366f1"],["Foresta","#10b981","#0d9488"],["Viola","#a855f7","#ec4899"],["Rosso","#ef4444","#f97316"],["Grafite","#64748b","#1e293b"]];
-  sheet.innerHTML='<b style="font-size:19px">Aspetto</b><div class="meta">Colori dell’app</div><div class="sw">'+pre.map(function(p,i){return '<button class="swb" data-p="'+i+'" style="background:linear-gradient(135deg,'+p[1]+','+p[2]+')" aria-label="'+p[0]+'"></button>'}).join("")+'</div>'
-  +'<div class="g2" style="grid-template-columns:1fr 1fr"><label>Colore 1<input type="color" id="t_c1" value="'+t.c1+'" style="height:44px;padding:2px"></label><label>Colore 2<input type="color" id="t_c2" value="'+t.c2+'" style="height:44px;padding:2px"></label></div>'
+  sheet.innerHTML='<b class="mt">Aspetto</b><div class="meta">Colori dell’app</div><div class="sw">'+pre.map(function(p,i){return '<button class="swb" data-p="'+i+'" style="background:linear-gradient(135deg,'+p[1]+','+p[2]+')" aria-label="'+p[0]+'"></button>'}).join("")+'</div>'
+  +'<div class="g2 c2"><label>Colore 1<input type="color" id="t_c1" value="'+t.c1+'"></label><label>Colore 2<input type="color" id="t_c2" value="'+t.c2+'"></label></div>'
   +'<div class="meta">Sfondo</div><div class="qs"><button class="chip" data-m="auto">Automatico</button><button class="chip" data-m="light">Chiaro</button><button class="chip" data-m="dark">Scuro</button></div>'
-  +'<label>Colore sfondo a scelta<input type="color" id="t_bg" value="'+t.bg+'" style="height:44px;padding:2px"></label>'
-  +'<div class="row"><button class="btn sec" id="t_reset" style="flex:1">Ripristina</button><button class="btn" id="t_ok" style="flex:1">Fine</button></div>';
+  +'<label>Colore sfondo a scelta<input type="color" id="t_bg" value="'+t.bg+'"></label>'
+  +'<div class="row"><button class="btn sec fx" id="t_reset">Ripristina</button><button class="btn fx" id="t_ok">Fine</button></div>';
   modal.classList.add("show");
   sheet.querySelectorAll("[data-p]").forEach(function(b){b.onclick=function(){var p=pre[+b.dataset.p];setT({c1:p[1],c2:p[2]});document.getElementById("t_c1").value=p[1];document.getElementById("t_c2").value=p[2]}});
   function mk(){sheet.querySelectorAll("[data-m]").forEach(function(b){b.classList.toggle("si",b.dataset.m===theme().mode)})}
@@ -1157,7 +1145,7 @@ function themeModal(){
 function openLink(u){try{var a=document.createElement("a");a.href=u;a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove()}catch(e){}}
 function musicModal(){
   modal.classList.remove("page");
-  sheet.innerHTML='<b style="font-size:19px">Playlist palestra</b><div class="meta">Incolla il link della tua playlist (Spotify, Apple Music, YouTube Music). Su Spotify: tocca i tre puntini, poi Condividi, poi Copia link. Il pulsante Musica aprirà quella playlist.</div><label>Link playlist<input id="mu_url" type="url" inputmode="url" value="'+esc(S.music||"")+'" placeholder="https://open.spotify.com/playlist/…"></label><div class="meta" id="mu_msg"></div><div class="row"><button class="btn sec" id="mu_c" style="flex:1">Annulla</button><button class="btn" id="mu_ok" style="flex:1">Salva</button></div>'+(S.music?'<button class="btn sec" id="mu_rm">Rimuovi playlist</button>':'');
+  sheet.innerHTML='<b class="mt">Playlist palestra</b><div class="meta">Incolla il link della tua playlist (Spotify, Apple Music, YouTube Music). Su Spotify: tocca i tre puntini, poi Condividi, poi Copia link. Il pulsante Musica aprirà quella playlist.</div><label>Link playlist<input id="mu_url" type="url" inputmode="url" value="'+esc(S.music||"")+'" placeholder="https://open.spotify.com/playlist/…"></label><div class="meta" id="mu_msg"></div><div class="row"><button class="btn sec fx" id="mu_c">Annulla</button><button class="btn fx" id="mu_ok">Salva</button></div>'+(S.music?'<button class="btn sec" id="mu_rm">Rimuovi playlist</button>':'');
   modal.classList.add("show");
   document.getElementById("mu_c").onclick=closeM;
   document.getElementById("mu_ok").onclick=function(){
@@ -1209,7 +1197,7 @@ document.getElementById("reorder").onclick=function(){UI.ro=!UI.ro;this.textCont
 
 var GRP=[["petto","Petto"],["schiena","Schiena"],["spalle","Spalle"],["gambe","Gambe"],["bicipiti","Bicipiti"],["tricipiti","Tricipiti"],["addome","Addome"],["cardio","Cardio"],["altro","Altro"]];
 function iconModal(e){
-  sheet.innerHTML='<b style="font-size:19px">Icona di '+esc(e.name)+'</b><div class="meta">Scegli il gruppo: icona e colore cambiano subito.</div><div class="qs" id="ipk"></div>'
+  sheet.innerHTML='<b class="mt">Icona di '+esc(e.name)+'</b><div class="meta">Scegli il gruppo: icona e colore cambiano subito.</div><div class="qs" id="ipk"></div>'
   +'<button class="btn sec" id="ip_photo">Usa una mia foto</button>'
   +((e.img||e.icon)?'<button class="btn sec" id="ip_clear">Torna all’automatica</button>':'')
   +'<button class="btn sec" id="ip_c">Chiudi</button>';
@@ -1224,7 +1212,7 @@ function iconModal(e){
 }
 
 function startModal(){
-  sheet.innerHTML='<b style="font-size:19px">Data di inizio scheda</b><label>Data<input type="date" id="st_d"></label><div class="row"><button class="btn sec" id="st_c" style="flex:1">Annulla</button><button class="btn" id="st_ok" style="flex:1">Salva</button></div>';
+  sheet.innerHTML='<b class="mt">Data di inizio scheda</b><label>Data<input type="date" id="st_d"></label><div class="row"><button class="btn sec fx" id="st_c">Annulla</button><button class="btn fx" id="st_ok">Salva</button></div>';
   document.getElementById("st_d").value=S.start||"";
   modal.classList.add("show");
   document.getElementById("st_c").onclick=closeM;
@@ -1249,7 +1237,7 @@ function allHistory(q){
 }
 
 function andamentoModal(){
-  sheet.innerHTML='<b style="font-size:19px">Andamento</b>'
+  sheet.innerHTML='<b class="mt">Andamento</b>'
   +'<button class="btn sec" id="an_s" style="text-align:left"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg> Storico pesi</button>'
   +'<button class="btn sec" id="an_c" style="text-align:left"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v15H4zM4 10h16M8 3v4M16 3v4"/></svg> Calendario presenze</button>'
   +'<button class="btn sec" id="an_p" style="text-align:left"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM8 10a5 5 0 018 0M12 12l2-3"/></svg> Peso corporeo</button>';
@@ -1317,11 +1305,11 @@ function mondayOf(dt){var x=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate()
 function calModal(){
   var now=new Date();
   if(!CAL.y){CAL.y=now.getFullYear();CAL.m=now.getMonth()}
-  sheet.innerHTML='<b style="font-size:19px">Calendario presenze</b>'
-  +'<div class="row" style="justify-content:space-between;align-items:center"><button class="chip" id="cp">‹</button><b id="cm"></b><button class="chip" id="cn">›</button></div>'
-  +'<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:12px;color:var(--mut)"><span>Lun</span><span>Mar</span><span>Mer</span><span>Gio</span><span>Ven</span><span>Sab</span><span>Dom</span></div>'
-  +'<div id="cg" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px"></div>'
-  +'<div id="cs" class="meta" style="line-height:1.6"></div>';
+  sheet.innerHTML='<b class="mt">Calendario presenze</b>'
+  +'<div class="row jb"><button class="chip" id="cp">‹</button><b id="cm"></b><button class="chip" id="cn">›</button></div>'
+  +'<div class="cgrid cwk"><span>Lun</span><span>Mar</span><span>Mer</span><span>Gio</span><span>Ven</span><span>Sab</span><span>Dom</span></div>'
+  +'<div id="cg" class="cgrid"></div>'
+  +'<div id="cs" class="meta"></div>';
   modal.classList.add("show");
   var mesi=["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
   function go(delta){var d=new Date(CAL.y,CAL.m+delta,1);CAL.y=d.getFullYear();CAL.m=d.getMonth();paint()}
@@ -1332,7 +1320,7 @@ function calModal(){
     for(var i=0;i<off;i++)h+="<span></span>";
     for(var day=1;day<=n;day++){
       var k=CAL.y+"-"+pad2(CAL.m+1)+"-"+pad2(day),on=!!set[k],isToday=k===dkey(now);
-      h+='<div style="padding:8px 0;border-radius:10px;font-weight:700;'+(on?'background:var(--ac);color:#fff;':'background:var(--chip);')+(isToday?'outline:2px solid var(--tx);':'')+'">'+day+'</div>';
+      h+='<div class="cd'+(on?' on':'')+(isToday?' today':'')+'">'+day+'</div>';
     }
     g.innerHTML=h;
     var mon=mondayOf(now),wk=weekCount(set,mon),mc=0;
@@ -1349,8 +1337,8 @@ function calModal(){
 /* Peso corporeo */
 function bodyModal(){
   S.body=S.body||[];
-  sheet.innerHTML='<b style="font-size:19px">Peso corporeo</b>'
-  +'<div class="g2" style="grid-template-columns:1fr 1fr"><label>Data<input type="date" id="b_d" value="'+dkey(new Date())+'"></label><label>Peso (kg)<input id="b_w" type="number" inputmode="decimal" step="0.1"></label></div>'
+  sheet.innerHTML='<b class="mt">Peso corporeo</b>'
+  +'<div class="g2 c2"><label>Data<input type="date" id="b_d" value="'+dkey(new Date())+'"></label><label>Peso (kg)<input id="b_w" type="number" inputmode="decimal" step="0.1"></label></div>'
   +'<button class="btn" id="b_add">Salva peso</button><div class="meta" id="b_msg"></div>'
   +'<div id="bchart"></div><div id="blist"></div>';
   modal.classList.add("show");
@@ -1384,7 +1372,7 @@ function bodyModal(){
 }
 
 idb("readonly",function(st){return st.get(KEY)}).then(function(v){return idb("readonly",function(st){return st.get("scheda-lastfile")}).then(function(l){return loadPhotos().then(function(){load(v);S.cur=suggestedDay();if(l)DEV.lastFile=l;else if(DEV.lastFile)setLastFile(DEV.lastFile);applyTheme();render();restoreTimer();watchClock();migratePhotos()})})}).catch(function(){document.getElementById("list").textContent="Non riesco a leggere i dati: chiudi e riapri l’app."});
-function watchClock(){var k=function(){return today()+new Date().getTimezoneOffset()},last=k(),chk=function(){if(k()!==last){last=k();S.cur=suggestedDay();render()}};setInterval(chk,15000);["focus","pageshow"].forEach(function(n){window.addEventListener(n,chk)});document.addEventListener("visibilitychange",chk)}
+function watchClock(){var k=function(){return today()+new Date().getTimezoneOffset()},last=k(),chk=function(){if(k()!==last){last=k();S.cur=suggestedDay();render()}};setInterval(chk,15000);["focus","pageshow"].forEach(function(n){window.addEventListener(n,chk)});document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"){flush();return}chk();if(T){tick();lockOn()}})}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 if("serviceWorker" in navigator){var hadSW=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",function(){if(hadSW)toast("Aggiornamento pronto: riapri l’app")})}
 if("serviceWorker" in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("./sw.js").catch(function(){})});
