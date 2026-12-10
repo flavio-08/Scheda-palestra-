@@ -1375,7 +1375,7 @@ function bodyModal(){
 idb("readonly",function(st){return st.get(KEY)}).then(function(v){return idb("readonly",function(st){return st.get("scheda-lastfile")}).then(function(l){return loadPhotos().then(function(){load(v);S.cur=suggestedDay();if(l)DEV.lastFile=l;else if(DEV.lastFile)setLastFile(DEV.lastFile);applyTheme();render();restoreTimer();watchClock();migratePhotos()})})}).catch(function(){document.getElementById("list").textContent="Non riesco a leggere i dati: chiudi e riapri l’app."});
 function watchClock(){var k=function(){return today()+new Date().getTimezoneOffset()},last=k(),chk=function(){if(k()!==last){last=k();S.cur=suggestedDay();render()}};setInterval(chk,15000);["focus","pageshow"].forEach(function(n){window.addEventListener(n,chk)});document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"){flush();return}chk();if(T){tick();lockOn()}})}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
-if("serviceWorker" in navigator){var hadSW=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",function(){if(hadSW)toast("Aggiornamento pronto: riapri l’app")})}
+if("serviceWorker" in navigator){var hadSW=!!navigator.serviceWorker.controller,upShown=false,upReady=function(){if(upShown)return;upShown=true;toast("Aggiornamento pronto: chiudi e riapri l’app")};navigator.serviceWorker.addEventListener("controllerchange",function(){if(hadSW)upReady()});navigator.serviceWorker.addEventListener("message",function(m){if(m.data==="update")upReady()})}
 if("serviceWorker" in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("./sw.js").catch(function(){})});
 </script>
 
