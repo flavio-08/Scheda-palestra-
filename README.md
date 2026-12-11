@@ -55,3 +55,16 @@ Puoi usarlo subito dal browser oppure installarlo come app sulla schermata Home:
 Tutti i tuoi allenamenti, le foto e i progressi restano salvati **in locale sul tuo dispositivo** per funzionare anche offline.
 
 > 💡 **Consiglio:** fai periodicamente una copia di sicurezza da **Impostazioni → Salva su file** e, se cambi telefono o vuoi recuperare uno stato precedente, usa **Ripristina da file**.
+
+## 🧱 Struttura del progetto
+
+| File | Contenuto |
+| --- | --- |
+| `index.html` | Struttura della pagina |
+| `style.css` | Stile dell'app (colori, temi, componenti) |
+| `app.js` | Logica dell'app (JavaScript moderno, modulo ES) |
+| `sw.js` | Service worker: apertura offline e avviso di aggiornamento |
+| `manifest.webmanifest`, `icon-512.png` | Installazione come app |
+
+Nessun framework e nessuna compilazione: basta caricare i file su GitHub Pages.
+

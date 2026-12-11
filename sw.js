@@ -1,18 +1,22 @@
-const CACHE='la-mia-scheda-pwa-v17',INDEX='./index.html',SHELL=[INDEX,'./manifest.webmanifest','./icon-512.png'];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:'reload'})))));self.skipWaiting()});
+const CACHE='la-mia-scheda-pwa-v18',INDEX='./index.html',SHELL=[INDEX,'./style.css','./app.js','./manifest.webmanifest','./icon-512.png'];
+const isCode=r=>r.mode==='navigate'||/\.(js|css)$/.test(new URL(r.url).pathname);
+const refresh=c=>Promise.all(SHELL.map(u=>fetch(u,{cache:'reload'}).then(x=>x.ok&&c.put(u,x)).catch(()=>{})));
+const notify=()=>self.clients.matchAll({type:'window'}).then(l=>l.forEach(w=>w.postMessage('update')));
+self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(refresh));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE).map(x=>caches.delete(x)))));self.clients.claim()});
-// Cache subito, aggiorna in background: l'app si apre al volo anche con rete debole.
+// Apre subito dalla cache e controlla online in background. Se il codice è cambiato,
+// aggiorna tutti i file insieme e avvisa l'app.
 self.addEventListener('fetch',e=>{
   const r=e.request;
   if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;
-  const key=r.mode==='navigate'?INDEX:r;
+  const key=r.mode==='navigate'?INDEX:r,code=isCode(r);
   e.respondWith(caches.open(CACHE).then(async c=>{
-    const hit=await c.match(key),prev=hit&&r.mode==='navigate'?hit.clone():null;
+    const hit=await c.match(key),prev=code&&hit?hit.clone():null;
     const net=fetch(r.url,{cache:'no-cache'}).then(async res=>{
       if(res.ok){
         const changed=prev&&(await prev.text())!==(await res.clone().text());
         await c.put(key,res.clone());
-        if(changed)self.clients.matchAll({type:'window'}).then(l=>l.forEach(w=>w.postMessage('update')));
+        if(changed){await refresh(c);await notify()}
       }
       return res}).catch(()=>null);
     if(hit){e.waitUntil(net);return hit}
