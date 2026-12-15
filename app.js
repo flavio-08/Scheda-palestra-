@@ -110,9 +110,13 @@ function packPhotos(o){
 function migratePhotos(){packPhotos(S).then((ch)=>{if(ch)persist();gcPhotos()}).catch(()=>{})}
 function photoData(ref){return idb("readonly",(st)=>st.get(ref),"photos").then((b)=>b?blobToData(b):"").catch(()=>"")}
 function backupJson(){
-  const copy=JSON.parse(JSON.stringify(S)),jobs=[];
+  const copy=JSON.parse(JSON.stringify(S)),jobs=[],t=today();
   function unpack(h,k){if(h[k]&&!isData(h[k]))jobs.push(photoData(h[k]).then((u)=>{h[k]=u}))}
-  copy.days.forEach((d)=>{(d.ex||[]).forEach((e)=>{allVariants(e).forEach((v)=>{unpack(v,"img")})})});
+  /* oggi non risulta completato: tolgo la registrazione di oggi, restano pesi e ripetizioni attuali */
+  copy.days.forEach((d)=>{(d.ex||[]).forEach((e)=>{allVariants(e).forEach((v)=>{
+    const l=v.h&&v.h[v.h.length-1];if(l&&l.d===t)v.h.pop();
+    unpack(v,"img");
+  })})});
   return Promise.all(jobs).then(()=>JSON.stringify(copy));
 }
 function load(saved){
@@ -228,7 +232,9 @@ function kind0(name){
  return bestGroup;
 }
 function kindOf(e,n){return e.icon&&ICONS[e.icon]?e.icon:kind(n==null?e.name:n)}
-function iconSvg(k){return `<svg viewBox="0 0 48 48" ${P}>${ICONS[k]}</svg>`}
+function svgOf(k){return `<svg viewBox="0 0 48 48" ${P}>${ICONS[k]}</svg>`}
+/* Icona del gruppo scelta nelle impostazioni (S.gi): un'icona di serie oppure un'emoji */
+function iconSvg(k){const c=S&&S.gi&&S.gi[k];return c&&!ICONS[c]?`<span class="emo">${esc(c)}</span>`:svgOf(c||k)}
 
 function wAt(e,i){const l=e.wl;return l?l[Math.min(i,l.length-1)]:e.w}
 function nEx(e){return Math.min(12,Math.max(e.sets||1,repList(e).length,e.wl?e.wl.length:0))}
@@ -253,19 +259,19 @@ function adjW(e,sel,v,delta){
   },d,0);
 }
 
-function adjReps(e,sel,delta){
+function adjReps(e,sel,delta,abs){
   const rawList=repList(e);
-  const n=nEx(e);
+  const n=nEx(e),hit=(i)=>abs&&(sel<0||sel===i);
   adjField(e,sel,(i)=>{
     const raw=rawList[Math.min(i,rawList.length-1)];
-    if(raw==="Max")return 0;
+    if(hit(i)||raw==="Max")return 0;
     const p=parseInt(raw,10);
     return isNaN(p)?(parseInt(e.reps,10)||1):p;
   },(a)=>{
     const out=[];
     for(let i=0;i<n;i++){
       const orig=rawList[Math.min(i,rawList.length-1)];
-      if(orig==="Max"&&delta!==0)out.push("Max");
+      if(orig==="Max"&&delta!==0&&!hit(i))out.push("Max");
       else out.push(Math.max(1,Math.round(a[i])));
     }
     e.reps=out[0];
@@ -276,6 +282,7 @@ function adjReps(e,sel,delta){
 }
 
 function setW(e,v){adjW(e,-1,v,null)}
+function setReps(e,sel,v){adjReps(e,sel,v,true)}
 function syncToday(e){
   const l=e.h[e.h.length-1];if(!l||l.d!==today())return;
   if(hasSer(e)){
@@ -371,8 +378,8 @@ function slideHtml(e,root,vIdx){
     const curR=hs&&sl>=0?repAt(e,sl):e.reps;
     const curMin=cardioDoneMin(e),cTarget=cardioMinTxt(e);
     const repCtrl=c
-      ?`<div class="ctrl-group"><button type="button" class="step" data-act="tminus" aria-label="Diminuisci minuti fatti">−</button><span class="rval" aria-label="Minuti fatti">${esc(curMin)}</span><span class="kg">min</span><button type="button" class="step" data-act="tplus" aria-label="Aumenta minuti fatti">+</button></div>`
-      :`<div class="ctrl-group"><button type="button" class="step" data-act="rminus" aria-label="Diminuisci ripetizioni">−</button><span class="rval" aria-label="Ripetizioni">${esc(curR)}</span><span class="kg">rip</span><button type="button" class="step" data-act="rplus" aria-label="Aumenta ripetizioni">+</button></div>`;
+      ?`<div class="ctrl-group"><button type="button" class="step" data-act="tminus" aria-label="Diminuisci minuti fatti">−</button><input class="rval" type="text" inputmode="numeric" value="${esc(curMin)}" data-act="t" aria-label="Minuti fatti"><span class="kg">min</span><button type="button" class="step" data-act="tplus" aria-label="Aumenta minuti fatti">+</button></div>`
+      :`<div class="ctrl-group"><button type="button" class="step" data-act="rminus" aria-label="Diminuisci ripetizioni">−</button><input class="rval" type="text" inputmode="numeric" value="${esc(curR)}" data-act="r" aria-label="Ripetizioni"><span class="kg">rip</span><button type="button" class="step" data-act="rplus" aria-label="Aumenta ripetizioni">+</button></div>`;
     return `<div class="vslide" data-eid="${e.id}"><div class="head"><button class="ic" data-act="iconpick" style="--c:${COL[k]}" aria-label="Cambia foto">${photoUrl(e.img)?`<img src="${photoUrl(e.img)}" alt="">`:iconSvg(k)}<b><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg></b></button><div class="hb"><div class="name">${esc(e.name)}</div><div class="chips">${c&&!hs?`<span class="chip"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg> ${esc(cTarget)}</span>`:''}${c?'':`<span class="chip">${tgtTxt(e)}</span>`}${e.rest?`<button class="chip rest" data-act="rest"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg> Pausa ${fmtT(e.rest)}</button>`:''}</div></div><button class="more" data-act="edit" aria-label="Modifica">✎</button>${UI.ro&&vIdx===-1?'<div class="mvbox"><button class="more mv" data-act="mv" data-d="-1" aria-label="Sposta su">▲</button><button class="more mv" data-act="mv" data-d="1" aria-label="Sposta giù">▼</button></div>':''}</div>${doneOther?`<div class="meta" style="margin-top:8px;color:var(--ok);font-weight:700">✓ Oggi hai svolto la variante: ${esc(doneOther.name)}</div>`:''}${hs?`<div class="sps">${seriesOf(e).map((s,i)=>`<button class="sp${sl===i?' on':''}" data-act="selser" data-si="${i}"><small>Serie ${i+1}</small><span class="sv"><span><b>${s.r}</b><small>Rip</small></span><i>×</i><span><b>${fmt(s.w)}</b><small>${u}</small></span></span></button>`).join("")}</div>`:''}${hs||c?'':`<div class="last">${info}</div>`}${sugHtml(e)}${hs?`<div class="selrow"><button class="chip selall${sl<0?' on':''}" data-act="selser" data-si="-1">⇅ Tutte</button><span class="meta">Stai modificando: <b>${sl<0?'tutte le serie':`Serie ${sl+1}`}</b></span></div>`:''}<div class="ctrl-box"><div class="ctrl-stack"><div class="ctrl-group"><button type="button" class="step" data-act="minus" aria-label="Diminuisci ${u}">−</button><input class="w" type="number" inputmode="decimal" step="0.5" value="${curW}" data-act="w" aria-label="Peso in ${u}"><span class="kg">${u}</span><button type="button" class="step" data-act="plus" aria-label="Aumenta ${u}">+</button></div>${repCtrl}</div><button type="button" class="btn${fatto?' ok':''}" data-act="log">${fatto?(last.s?'✓ Serie':'✓ Fatto ✕'):'Registra'}</button></div><div class="nota">${(e.note||UI.note[e.id])?`<textarea data-act="note" rows="3" placeholder="Scrivi una nota (es. sedile al 4, presa stretta)">${esc(e.note||"")}</textarea>`:'<button class="link" data-act="addnote"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16z"/></svg> Aggiungi nota</button>'}</div><button class="link" data-act="hist" style="margin-top:6px">${UI.hist[e.id]?'Nascondi storico':(c?'Storico velocità':'Storico pesi')}</button>${c?'':`<button class="link" data-act="sets" style="margin-top:6px;margin-left:16px">${fatto&&last.s?'Modifica le serie':'Segna le serie'}</button>`}${hist}</div>`;
 }
 
@@ -538,10 +545,13 @@ document.getElementById("list").addEventListener("click",(ev)=>{
   if(target)fn(target,b,c);
 });
 document.getElementById("list").addEventListener("change",(ev)=>{
-  const t=ev.target;if(t.dataset.act!=="w")return;
+  const t=ev.target,a=t.dataset.act;if(a!=="w"&&a!=="r"&&a!=="t")return;
   const sl=t.closest(".vslide[data-eid]"),e=sl?findEx(sl.dataset.eid):findRoot(t.closest(".card").dataset.id);
   const v=parseFloat(String(t.value).replace(",","."));
-  if(e&&!isNaN(v)){const o=topW(e);adjW(e,selOf(e),v,null);syncToday(e);save();refresh(e);liveUp(e,o)}
+  if(!e)return;
+  if(a==="w"){if(!isNaN(v)){const o=topW(e);adjW(e,selOf(e),v,null);syncToday(e);save();refresh(e);liveUp(e,o)}return}
+  if(v>=1){if(a==="r")setReps(e,selOf(e),Math.round(v));else e.doneMin=Math.round(v);syncToday(e);save()}
+  refresh(e);
 });
 document.getElementById("tabs").addEventListener("click",(ev)=>{
   const b=ev.target.closest("button");if(!b)return;
@@ -909,9 +919,10 @@ function settingsModal(){
   function sw(k,icon,col,t){return row(`data-o="${k}" role="switch" aria-checked="${opt(k)}"`,icon,col,t,`<span class="tg${opt(k)?' on':''}"></span>`)}
   function grp(t,rows){return `<div class="st">${t}</div><div class="sg">${rows}</div>`}
   const top=sheet.scrollTop;
-  sheet.innerHTML=`<div class="sh"><button class="link" id="s_ok">‹ Indietro</button><b>Impostazioni</b><span></span></div>${grp("Aspetto",row('id="s_th"','<svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 100 18c2 0 2-2 1-3s0-2 1-2h3c2 0 4-1 4-4 0-5-4-9-9-9z"/><path d="M7 11h.01M10 7h.01M15 7h.01"/></svg>',"#8b5cf6","Colori, tema e sfondo"))}${grp("Allenamento",sw("suono",'<svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V10a6 6 0 0112 0v6l2 2H4zM10 21h4"/></svg>',"#f43f5e","Suono a fine pausa")+sw("sug",'<svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>',"#10b981","Suggerisci aumento peso"))}${grp("Musica",row('id="s_mu"','<svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18v-5a8 8 0 0116 0v5"/><path d="M4 14h3v6H4zM17 14h3v6h-3z"/></svg>',"#ec4899","Link della playlist"))}${grp("Dati",row('id="s_save"','<svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>',"#3b82f6","Salva su file")+row('id="s_load"','<svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>',"#f59e0b","Ripristina da file"))}${grp("",row('id="s_clear"','<svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M9 6V4h6v2M7 6l1 14h8l1-14"/></svg>',"#e11d48",'Svuota scheda',' ',' danger'))}`;
+  sheet.innerHTML=`<div class="sh"><button class="link" id="s_ok">‹ Indietro</button><b>Impostazioni</b><span></span></div>${grp("Aspetto",row('id="s_th"','<svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 100 18c2 0 2-2 1-3s0-2 1-2h3c2 0 4-1 4-4 0-5-4-9-9-9z"/><path d="M7 11h.01M10 7h.01M15 7h.01"/></svg>',"#8b5cf6","Colori, tema e sfondo")+row('id="s_gi"','<svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>',"#0ea5e9","Icone delle parti del corpo"))}${grp("Allenamento",sw("suono",'<svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V10a6 6 0 0112 0v6l2 2H4zM10 21h4"/></svg>',"#f43f5e","Suono a fine pausa")+sw("sug",'<svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>',"#10b981","Suggerisci aumento peso"))}${grp("Musica",row('id="s_mu"','<svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18v-5a8 8 0 0116 0v5"/><path d="M4 14h3v6H4zM17 14h3v6h-3z"/></svg>',"#ec4899","Link della playlist"))}${grp("Dati",row('id="s_save"','<svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>',"#3b82f6","Salva su file")+row('id="s_load"','<svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>',"#f59e0b","Ripristina da file")+sw("tabella",'<svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 10h16M4 15h16M10 5v14"/></svg>',"#14b8a6","Tabella esercizi nel backup"))}${grp("",row('id="s_clear"','<svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M9 6V4h6v2M7 6l1 14h8l1-14"/></svg>',"#e11d48",'Svuota scheda',' ',' danger'))}`;
   modal.classList.add("show","page");sheet.scrollTop=top;
   document.getElementById("s_th").onclick=themeModal;
+  document.getElementById("s_gi").onclick=()=>{giModal()};
   document.getElementById("s_mu").onclick=musicModal;
   document.getElementById("s_ok").onclick=closeM;
   document.getElementById("s_save").onclick=exportBackup;
@@ -922,6 +933,24 @@ function settingsModal(){
     if(c.dataset.s!=="1"){c.dataset.s="1";c.querySelector(".sr-t").textContent="Tocca ancora: cancella TUTTI gli esercizi";return}
     S.days.forEach((d)=>{d.ex=[]});S.cur=0;UI.sel={};UI.vslide={};save();closeM();render();gcPhotos();
   };
+}
+/* Impostazioni: icona mostrata sulle card per ogni parte del corpo (icona di serie o emoji) */
+function giModal(g){
+  S.gi=S.gi||{};modal.classList.add("show","page");
+  const head=(t,id)=>`<div class="sh"><button class="link" id="${id}">‹ Indietro</button><b>${t}</b><span></span></div>`;
+  function set(v){if(v&&v!==g)S.gi[g]=v;else delete S.gi[g];save();renderList()}
+  if(!g){
+    sheet.innerHTML=`${head("Icone","g_b")}<div class="meta" style="padding:8px 4px">Scegli l’icona che compare sulle card di ogni parte del corpo.</div><div class="sg">${GRP.map((x)=>`<button class="sr" data-g="${x[0]}"><span class="si-ic gi" style="background:${COL[x[0]]}">${iconSvg(x[0])}</span><span class="sr-t">${x[1]}</span><span class="chev">›</span></button>`).join("")}</div>`;
+    document.getElementById("g_b").onclick=settingsModal;
+    sheet.querySelectorAll("[data-g]").forEach((b)=>{b.onclick=()=>{giModal(b.dataset.g)}});
+    return;
+  }
+  const cur=S.gi[g]||g,emo=ICONS[cur]?"":cur;
+  sheet.innerHTML=`${head(grpLabel(g),"g_b")}<div class="qs">${Object.keys(ICONS).map((k)=>`<button class="chip gp${k===cur?" si":""}" data-k="${k}" style="--c:${COL[g]}" aria-label="${k}">${svgOf(k)}</button>`).join("")}</div><label>Oppure scrivi un’emoji<input id="g_emo" maxlength="8" placeholder="Es. 💪" value="${esc(emo)}"></label><div class="row"><button class="btn sec fx" id="g_reset">Ripristina</button><button class="btn fx" id="g_ok">Salva</button></div>`;
+  document.getElementById("g_b").onclick=()=>{giModal()};
+  sheet.querySelectorAll("[data-k]").forEach((b)=>{b.onclick=()=>{set(b.dataset.k);giModal(g)}});
+  document.getElementById("g_reset").onclick=()=>{set("");giModal()};
+  document.getElementById("g_ok").onclick=()=>{set(document.getElementById("g_emo").value.trim());giModal()};
 }
 document.getElementById("settings").onclick=settingsModal;
 document.getElementById("unsaved").onclick=exportBackup;
@@ -984,13 +1013,24 @@ document.getElementById("bkpick").onchange=(ev)=>{
 };
 
 function dlFile(f){const u=URL.createObjectURL(f),a=document.createElement("a");a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>{URL.revokeObjectURL(u)},4000)}
+function grpLabel(k){const g=GRP.filter((x)=>x[0]===k)[0];return g?g[1]:"Altro"}
+/* Tabella di tutti gli esercizi (file HTML da aprire al volo, con tema chiaro/scuro automatico) */
+function tableHtml(){
+  function line(e,sub){
+    const c=isC(e),w=!c&&hasSer(e)?seriesOf(e).map((s)=>fmt(s.w)).join(" / "):fmt(e.w);
+    return `<tr${sub?' class="v"':''}><td>${sub?"↳ ":""}${esc(e.name)}</td><td>${esc(grpLabel(kindOf(e)))}</td><td>${c?esc(cardioMinTxt(e)):`${nEx(e)}×${esc(repsTxt(e))}`}</td><td>${w} ${c?"km/h":"kg"}</td><td>${e.rest?fmtT(e.rest):"–"}</td><td>${esc(e.note||"")}</td></tr>`;
+  }
+  const body=S.days.filter((d)=>d.ex.length).map((d)=>`<tr class="d"><th colspan="6">${esc(d.name)}${d.body?` · ${esc(d.body)}`:""}</th></tr>`+d.ex.map((r)=>allVariants(r).map((e,i)=>line(e,i>0)).join("")).join("")).join("");
+  return `<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>La mia scheda · Esercizi</title><style>:root{color-scheme:light dark}body{font:15px -apple-system,system-ui,sans-serif;margin:12px}h1{font-size:20px;margin:0}p{opacity:.65;margin:4px 0 12px}.w{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:560px}th,td{padding:7px 8px;border-bottom:1px solid #8884;text-align:left;vertical-align:top}thead th{font-size:12px;opacity:.65}.d th{background:#ff5a1f;color:#fff}.v td{opacity:.75}</style></head><body><h1>La mia scheda</h1><p>Esercizi aggiornati al ${showDate(today())}</p><div class="w"><table><thead><tr><th>Esercizio</th><th>Gruppo</th><th>Serie×Rip</th><th>Peso</th><th>Pausa</th><th>Nota</th></tr></thead><tbody>${body}</tbody></table></div></body></html>`;
+}
 function exportBackup(){
-  const d=new Date(),p2=(n)=>(n<10?"0":"")+n,fn=`allenamento-${p2(d.getDate())}-${p2(d.getMonth()+1)}-${d.getFullYear()}.json`;
+  const d=new Date(),p2=(n)=>(n<10?"0":"")+n,st=`${p2(d.getDate())}-${p2(d.getMonth()+1)}-${d.getFullYear()}`;
   function done(m){setLastFile(S.ts||0);banner();bmsg(m)}
   backupJson().then((json)=>{
-    const f=new File([json],fn,{type:"application/json"});
-    function dl(){try{dlFile(f);done("File scaricato: lo trovi nei Download.")}catch(e){bmsg("Non sono riuscito a salvare il file.")}}
-    if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[f]}))){navigator.share({files:[f]}).then(()=>{done("Backup pronto.")},(er)=>{if(er&&er.name==="AbortError")bmsg("Salvataggio annullato.");else dl()})}
+    const fs=[new File([json],`allenamento-${st}.json`,{type:"application/json"})];
+    if(opt("tabella"))fs.push(new File([tableHtml()],`esercizi-${st}.html`,{type:"text/html"}));
+    function dl(){try{fs.forEach((f,i)=>{if(i)setTimeout(()=>{dlFile(f)},i*600);else dlFile(f)});done("File scaricati: li trovi nei Download.")}catch(e){bmsg("Non sono riuscito a salvare il file.")}}
+    if(navigator.share&&(!navigator.canShare||navigator.canShare({files:fs}))){navigator.share({files:fs}).then(()=>{done("Backup pronto.")},(er)=>{if(er&&er.name==="AbortError")bmsg("Salvataggio annullato.");else dl()})}
     else dl();
   }).catch(()=>{bmsg("Non sono riuscito a salvare il file.")});
 }
