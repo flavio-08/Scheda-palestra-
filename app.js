@@ -938,7 +938,11 @@ function settingsModal(){
 function giModal(g){
   S.gi=S.gi||{};modal.classList.add("show","page");
   const head=(t,id)=>`<div class="sh"><button class="link" id="${id}">‹ Indietro</button><b>${t}</b><span></span></div>`;
-  function set(v){if(v&&v!==g)S.gi[g]=v;else delete S.gi[g];save();renderList()}
+  function set(v){
+    if(v&&v!==g)S.gi[g]=v;else delete S.gi[g];
+    S.days.forEach((d)=>{d.ex.forEach((root)=>{allVariants(root).forEach((e)=>{if(kindOf(e)===g)delete e.icon})})});
+    save();renderList();
+  }
   if(!g){
     sheet.innerHTML=`${head("Icone","g_b")}<div class="meta" style="padding:8px 4px">Scegli l’icona che compare sulle card di ogni parte del corpo.</div><div class="sg">${GRP.map((x)=>`<button class="sr" data-g="${x[0]}"><span class="si-ic gi" style="background:${COL[x[0]]}">${iconSvg(x[0])}</span><span class="sr-t">${x[1]}</span><span class="chev">›</span></button>`).join("")}</div>`;
     document.getElementById("g_b").onclick=settingsModal;
@@ -948,7 +952,7 @@ function giModal(g){
   const cur=S.gi[g]||g,emo=ICONS[cur]?"":cur;
   sheet.innerHTML=`${head(grpLabel(g),"g_b")}<div class="qs">${Object.keys(ICONS).map((k)=>`<button class="chip gp${k===cur?" si":""}" data-k="${k}" style="--c:${COL[g]}" aria-label="${k}">${svgOf(k)}</button>`).join("")}</div><label>Oppure scrivi un’emoji<input id="g_emo" maxlength="8" placeholder="Es. 💪" value="${esc(emo)}"></label><div class="row"><button class="btn sec fx" id="g_reset">Ripristina</button><button class="btn fx" id="g_ok">Salva</button></div>`;
   document.getElementById("g_b").onclick=()=>{giModal()};
-  sheet.querySelectorAll("[data-k]").forEach((b)=>{b.onclick=()=>{set(b.dataset.k);giModal(g)}});
+  sheet.querySelectorAll("[data-k]").forEach((b)=>{b.onclick=()=>{set(b.dataset.k);giModal()}});
   document.getElementById("g_reset").onclick=()=>{set("");giModal()};
   document.getElementById("g_ok").onclick=()=>{set(document.getElementById("g_emo").value.trim());giModal()};
 }

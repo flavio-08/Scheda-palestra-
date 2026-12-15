@@ -154,4 +154,4 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .mvbox{display:grid;gap:4px;flex:none}.more.mv{height:30px;width:30px;font-size:14px}
 .cgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.cwk{text-align:center;font-size:12px;color:var(--mut)}#cs{line-height:1.6}
 .cd{padding:8px 0;border-radius:10px;font-weight:700;text-align:center;background:var(--chip)}.cd.on{background:var(--ac);color:var(--acx)}.cd.today{outline:2px solid var(--tx)}
-.emo{font-size:30px;line-height:1;font-style:normal}.si-ic.gi{color:#fff}.si-ic.gi svg{width:22px;height:22px}.si-ic.gi .emo{font-size:19px}.gp{padding:8px;color:var(--c)}.gp svg{width:30px;height:30px;display:block}
+.emo{display:inline-block;font-size:28px;line-height:1;font-style:normal;filter:grayscale(1) contrast(1.2)}.si-ic.gi{color:#fff}.si-ic.gi svg{width:22px;height:22px}.si-ic.gi .emo{font-size:18px;filter:grayscale(1) brightness(0) invert(1)}.gp{padding:8px;color:var(--c)}.gp svg{width:30px;height:30px;display:block}
