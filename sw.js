@@ -1,4 +1,4 @@
-const CACHE='la-mia-scheda-pwa-v19',INDEX='./index.html',SHELL=[INDEX,'./style.css','./app.js','./manifest.webmanifest','./icon-512.png'];
+const CACHE='la-mia-scheda-pwa-v5',INDEX='./index.html',SHELL=[INDEX,'./style.css','./app.js','./manifest.webmanifest','./icon-512.png'];
 const isCode=r=>r.mode==='navigate'||/\.(js|css)$/.test(new URL(r.url).pathname);
 const refresh=c=>Promise.all(SHELL.map(u=>fetch(u,{cache:'reload'}).then(x=>x.ok&&c.put(u,x)).catch(()=>{})));
 const notify=()=>self.clients.matchAll({type:'window'}).then(l=>l.forEach(w=>w.postMessage('update')));
