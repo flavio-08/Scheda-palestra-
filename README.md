@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="icon-512.png" width="128" alt="Logo La mia scheda" style="border-radius: 28px;">
+  <img src="icon-512.png" width="128" alt="Logo La mia scheda">
 </p>
 
 <h1 align="center">La mia scheda</h1>
@@ -17,6 +17,8 @@
 
 ---
 
+La mia scheda ti accompagna in palestra, dal primo esercizio all’ultima serie. Organizzi i tuoi giorni, segni pesi e ripetizioni con pochi tocchi e ritrovi subito quello che hai fatto l’ultima volta.
+
 ## ✨ Funzionalità
 
 | Funzione | Cosa fa |
@@ -28,7 +30,9 @@
 | ✅ **Filtri rapidi** | Passa in un attimo tra **Da fare**, **Completati** e **Tutti** per tenere il ritmo in sala. |
 | ⏱️ **Timer di recupero** | Parte con un tocco e ti avvisa a fine pausa con suono, vibrazione e notifica. |
 | 📈 **Storico e andamento** | Controlla grafici di pesi e velocità, nuovi record, calendario presenze e peso corporeo. |
-| 🚀 **Aumento carico** | Ti suggerisce quando hai completato il target ed è il momento di salire. |
+| 🚀 **Aumento carico** | Quando completi l’obiettivo, ti suggerisce di aumentare il peso. |
+| ✍️ **Nomi e icone** | Corregge i nomi più comuni degli esercizi e sceglie l’icona del gruppo muscolare. |
+| ↕️ **Riordino** | Cambia l’ordine degli esercizi del giorno. |
 | 🎧 **Musica a portata di mano** | Collega la tua playlist preferita e aprila subito mentre ti alleni. |
 | 🎨 **Stile su misura** | Scegli colori, tema chiaro/scuro o sfondo personalizzato e aggiungi foto ai tuoi esercizi. |
 
@@ -54,5 +58,6 @@ Puoi usarlo subito dal browser oppure installarlo come app sulla schermata Home:
 
 Tutti i tuoi allenamenti, le foto e i progressi restano salvati **in locale sul tuo dispositivo** per funzionare anche offline.
 
-> 💡 **Consiglio:** fai periodicamente una copia di sicurezza da **Impostazioni → Salva su file** e, se cambi telefono o vuoi recuperare uno stato precedente, usa **Ripristina da file**.
+> 💡 **Consiglio:** fai periodicamente una copia di sicurezza da **Impostazioni → Salva su file** e, se cambi telefono o vuoi recuperare uno stato precedente, usa **Ripristina da file**. Il backup può includere anche una tabella degli esercizi in HTML. Le registrazioni del giorno stesso non vengono incluse come completate.
 
+> ⚠️ **Attenzione:** cancellare i dati del browser o rimuovere l’app può eliminare i tuoi allenamenti. Fai prima un backup.
