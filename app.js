@@ -119,6 +119,11 @@ function backupJson(){
   })})});
   return Promise.all(jobs).then(()=>JSON.stringify(copy));
 }
+function validBackup(n){
+  const obj=(x)=>!!x&&typeof x==="object";
+  const okEx=(e)=>obj(e)&&typeof e.name==="string"&&(!e.h||Array.isArray(e.h)&&e.h.every((x)=>obj(x)&&typeof x.d==="string"));
+  return obj(n)&&Array.isArray(n.days)&&n.days.length>0&&n.days.every((d)=>obj(d)&&Array.isArray(d.ex)&&d.ex.every((e)=>okEx(e)&&(!e.vars||Array.isArray(e.vars)&&e.vars.every(okEx))));
+}
 function load(saved){
   const s=saved||LS.get(KEY,null);
   S=s&&Array.isArray(s.days)&&s.days.length?s:schedaIniziale();
@@ -751,7 +756,6 @@ function exModal(e,parentRoot){
     }
     document.getElementById("l_w").textContent=on?"Velocità (km/h)":"Peso (kg)";
     document.getElementById("l_reps").style.display=on?"none":"";document.getElementById("g_top").style.gridTemplateColumns=on?"1fr 1fr 1fr":"1fr 1fr 1fr 1fr";
-    if(on){const bx=document.querySelectorAll("#rr .rp");bx.forEach((x,i)=>{if(i)x.remove()});bx[0].querySelector(".rb").value="1"}
     document.getElementById("l_st").textContent=on?"km/h":"kg";
     if(!stTouched)document.getElementById("f_step").value=on?0.5:2.5;
     tb.querySelectorAll("[data-tm]").forEach((b)=>{const s=cur===b.dataset.tm;b.style.background=s?"var(--ac)":"";b.style.color=s?"var(--acx)":""});
@@ -818,6 +822,7 @@ function exModal(e,parentRoot){
       const cHiRaw=parseInt(document.getElementById("f_tghi").value,10);
       const cHi=cHiRaw>0?Math.max(cLo,cHiRaw):cLo;
       o.cm={lo:cLo,hi:cHi};
+      o.reps=1;
       o.sets=cLo;
       if(!o.doneMin)o.doneMin=cLo;
       delete o.rl;delete o.tg;
@@ -1008,9 +1013,9 @@ document.getElementById("bkpick").onchange=(ev)=>{
   const r=new FileReader();
   r.onload=()=>{
     let bad=()=>{bmsg("File non valido: scegli il file di backup (allenamento-gg-mm-aaaa.json).")},n;
-    try{n=JSON.parse(r.result);if(!n||!Array.isArray(n.days)||!n.days.length)throw 0}catch(e){bad();return}
+    try{n=JSON.parse(r.result);if(!validBackup(n))throw 0}catch(e){bad();return}
     packPhotos(n).then(()=>{
-      const mu=S.music;S=n;S.cur=0;if(!S.music&&mu)S.music=mu;normalize();UI.sel={};UI.hist={};UI.note={};UI.vslide={};save();flush();setLastFile(S.ts);applyTheme();render();bmsg("Dati ripristinati dal file.");gcPhotos();
+      const prev=S,mu=S.music;S=n;S.cur=0;if(!S.music&&mu)S.music=mu;try{normalize()}catch(e){S=prev;throw e}UI.sel={};UI.hist={};UI.note={};UI.vslide={};save();flush();setLastFile(S.ts);applyTheme();render();bmsg("Dati ripristinati dal file.");gcPhotos();
     }).catch(bad);
   };
   r.readAsText(f);
