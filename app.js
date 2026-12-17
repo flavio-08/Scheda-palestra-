@@ -501,7 +501,7 @@ const ACT={
     if(tr)tr.scrollTo({left:idx*tr.clientWidth,behavior:"smooth"});
     updateVbar(c,idx);
   },
-  recvar:(root)=>recModal(root,kindOf(root)),
+  recvar:(root)=>recModal(root),
   addvar:(root)=>{
     exModal(null,root);
   },
@@ -724,14 +724,12 @@ function moveVar(from,to,v){
   UI.vslide[from.id]=0;
   UI.vslide[to.id]=to.vars.length;
 }
-function recModal(root,g){
-  const found=[];
-  S.days.forEach((d)=>d.ex.forEach((r)=>{if(r!==root)(r.vars||[]).forEach((v)=>{if(kindOf(v)===g||kindOf(r)===g)found.push({d:d,r:r,v:v})})}));
-  const chips=GRP.map((x)=>`<button class="chip${x[0]===g?' si':''}" data-g="${x[0]}">${x[1]}</button>`).join("");
+function recModal(root){
+  const g=kindOf(root),found=[];
+  S.days.forEach((d)=>d.ex.forEach((r)=>{if(r!==root&&kindOf(r)===g)(r.vars||[]).forEach((v)=>found.push({d:d,r:r,v:v}))}));
   const rows=found.map((f,i)=>`<button class="btn sec rec" data-i="${i}">${esc(f.v.name)}<span class="meta">${esc(f.d.name)} · ora in ${esc(f.r.name)}</span></button>`).join("");
-  sheet.innerHTML=`<b class="mt">Recupera variante</b><div class="meta">Verrà spostata in <b>${esc(root.name)}</b> con il suo storico.</div><div class="qs">${chips}</div>${rows||'<div class="meta">Nessuna variante in questo gruppo.</div>'}<button class="btn sec" id="rec_back">Chiudi</button>`;
+  sheet.innerHTML=`<b class="mt">Recupera variante</b><div class="meta">Verrà spostata in <b>${esc(root.name)}</b> con il suo storico.</div>${rows||'<div class="meta">Nessuna variante in questo gruppo.</div>'}<button class="btn sec" id="rec_back">Chiudi</button>`;
   modal.classList.add("show");
-  sheet.querySelectorAll("[data-g]").forEach((b)=>{b.onclick=()=>recModal(root,b.dataset.g)});
   sheet.querySelectorAll("[data-i]").forEach((b)=>{b.onclick=()=>{const f=found[b.dataset.i];moveVar(f.r,root,f.v);save();closeM();render()}});
   document.getElementById("rec_back").onclick=closeM;
 }
