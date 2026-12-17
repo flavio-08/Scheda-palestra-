@@ -400,7 +400,7 @@ function cardHtml(root){
     const lbl=cur===0?(items.length>1?'Principale · scorri → per varianti':'Scorri → per creare una variante'):(cur<items.length?`Variante ${cur} di ${items.length-1}`:'Nuova variante');
     const dots=items.map((it,i)=>`<button type="button" class="vdot${cur===i?' on':''}" data-act="vgo" data-vi="${i}" aria-label="${esc(it.name)}"></button>`).join("")
       +'<button type="button" class="vdot add'+(cur===items.length?' on':'')+'" data-act="vgo" data-vi="'+items.length+'" aria-label="Aggiungi variante">+</button>';
-    const addSlide=`<div class="vslide vadd"><div class="vadd-ic">⇄</div><div class="name">Attrezzo occupato?</div><div class="meta" style="max-width:280px">Crea una variante per <b>${esc(root.name)}</b>. Se la svolgi oggi, la card risulterà completata ma i pesi andranno nello storico della variante.</div><button type="button" class="btn" data-act="addvar">+ Crea variante</button></div>`;
+    const addSlide=`<div class="vslide vadd"><div class="vadd-ic">⇄</div><div class="name">Attrezzo occupato?</div><div class="meta" style="max-width:280px">Crea una variante per <b>${esc(root.name)}</b>. Se la svolgi oggi, la card risulterà completata ma i pesi andranno nello storico della variante.</div><button type="button" class="btn" data-act="addvar">+ Crea variante</button><button type="button" class="btn sec mini" data-act="recvar">Recupera variante</button></div>`;
     return `<div class="card" data-id="${root.id}"><div class="vbar"><span class="vbar-lbl">${cur>0&&cur<items.length?'<span class="vbadge">Variante</span> ':''}${doneIt?'<span class="vbadge ok">✓ Fatto</span> ':''}<span class="vbar-txt">${lbl}</span></span><div class="vdots">${dots}</div></div><div class="vtrack">${items.map((it,i)=>slideHtml(it,root,i-1)).join("")}${addSlide}</div></div>`;
 }
 
@@ -501,6 +501,7 @@ const ACT={
     if(tr)tr.scrollTo({left:idx*tr.clientWidth,behavior:"smooth"});
     updateVbar(c,idx);
   },
+  recvar:(root)=>recModal(root,kindOf(root)),
   addvar:(root)=>{
     exModal(null,root);
   },
@@ -546,7 +547,7 @@ const ACT={
 document.getElementById("list").addEventListener("click",(ev)=>{
   const b=ev.target.closest("[data-act]");if(!b)return;
   const fn=ACT[b.dataset.act],c=b.closest(".card");if(!fn||!c)return;
-  const target=(b.dataset.act==="vgo"||b.dataset.act==="addvar")?findRoot(c.dataset.id):slideTarget(b,c);
+  const target=(b.dataset.act==="vgo"||b.dataset.act==="addvar"||b.dataset.act==="recvar")?findRoot(c.dataset.id):slideTarget(b,c);
   if(target)fn(target,b,c);
 });
 document.getElementById("list").addEventListener("change",(ev)=>{
@@ -716,6 +717,24 @@ function entryModal(e,idx){
   };
 }
 
+/* Recupera una variante già creata: la sposta (con storico, nota e foto) sull'esercizio attuale */
+function moveVar(from,to,v){
+  from.vars=from.vars.filter((x)=>x!==v);
+  to.vars=(to.vars||[]).concat(v);
+  UI.vslide[from.id]=0;
+  UI.vslide[to.id]=to.vars.length;
+}
+function recModal(root,g){
+  const found=[];
+  S.days.forEach((d)=>d.ex.forEach((r)=>{if(r!==root)(r.vars||[]).forEach((v)=>{if(kindOf(v)===g||kindOf(r)===g)found.push({d:d,r:r,v:v})})}));
+  const chips=GRP.map((x)=>`<button class="chip${x[0]===g?' si':''}" data-g="${x[0]}">${x[1]}</button>`).join("");
+  const rows=found.map((f,i)=>`<button class="btn sec rec" data-i="${i}">${esc(f.v.name)}<span class="meta">${esc(f.d.name)} · ora in ${esc(f.r.name)}</span></button>`).join("");
+  sheet.innerHTML=`<b class="mt">Recupera variante</b><div class="meta">Verrà spostata in <b>${esc(root.name)}</b> con il suo storico.</div><div class="qs">${chips}</div>${rows||'<div class="meta">Nessuna variante in questo gruppo.</div>'}<button class="btn sec" id="rec_back">Chiudi</button>`;
+  modal.classList.add("show");
+  sheet.querySelectorAll("[data-g]").forEach((b)=>{b.onclick=()=>recModal(root,b.dataset.g)});
+  sheet.querySelectorAll("[data-i]").forEach((b)=>{b.onclick=()=>{const f=found[b.dataset.i];moveVar(f.r,root,f.v);save();closeM();render()}});
+  document.getElementById("rec_back").onclick=closeM;
+}
 /* Modale creazione/modifica esercizio o variante */
 function exModal(e,parentRoot){
   const isNew=!e,isVar=!!parentRoot;

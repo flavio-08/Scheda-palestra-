@@ -77,6 +77,9 @@ input,textarea{width:100%;min-height:44px;border:1px solid var(--bd);background:
 .btn{border:0;border-radius:14px;background:linear-gradient(135deg,var(--ac),var(--ac2));color:var(--acx);font-weight:800;font-size:15px;padding:0 16px;height:48px;white-space:nowrap;transition:filter .15s ease,transform .15s ease}
 .ctrl-box .btn{height:auto;min-height:86px;padding:0 14px}
 .btn.sec{background:var(--chip);color:var(--tx)}
+.btn.rec{height:auto;padding:10px 16px;white-space:normal;text-align:left}
+.btn.rec .meta{display:block}
+.btn.mini{height:38px;font-size:13px}
 .btn.del{background:var(--bad);color:#fff}
 .btn.ok{background:var(--ok)}
 .hist{margin-top:10px;font-size:14px;border-top:1px solid var(--bd);padding-top:8px}
