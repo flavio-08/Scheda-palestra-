@@ -288,6 +288,18 @@ function adjReps(e,sel,delta,abs){
 
 function setW(e,v){adjW(e,-1,v,null)}
 function setReps(e,sel,v){adjReps(e,sel,v,true)}
+/* Orari: t = quando hai segnato l'esercizio, a = primo tocco sul timer di recupero */
+const TT_MAX=18e5,SET_MS=45e3;
+function stamp(e,ent,old){
+  if(old&&old.d===ent.d){if(old.t){ent.t=old.t;if(old.a)ent.a=old.a}}
+  else if(ent.d===today()){ent.t=Date.now();if(e.tt&&ent.t-e.tt<TT_MAX)ent.a=e.tt}
+  return ent;
+}
+/* Inizio stimato: tempo dell'esercizio (serie + pause, o minuti di cardio) prima della registrazione */
+function startOf(e,x){
+  const n=x.s?x.s.length:nEx(e),i=x.t-(isC(e)?(x.m||cardioDoneMin(e))*6e4:n*SET_MS+(n-1)*(e.rest||0)*1000);
+  return x.a?Math.min(i,x.a-SET_MS):i;
+}
 function syncToday(e){
   const l=e.h[e.h.length-1];if(!l||l.d!==today())return;
   if(hasSer(e)){
@@ -519,12 +531,12 @@ const ACT={
     let v=parseFloat(String(sl.querySelector(".w").value).replace(",","."));if(isNaN(v))v=e.w;
     const t=today(),le=e.h.length?e.h[e.h.length-1]:null,was=!!(le&&le.d===t);
     if(was&&le.s){entryModal(e,e.h.length-1);return}
-    if(hasSer(e)){const en={d:t,w:topW(e),s:seriesOf(e)};if(was)e.h[e.h.length-1]=en;else e.h.push(en);save();refresh(e)}
+    if(hasSer(e)){const en={d:t,w:topW(e),s:seriesOf(e)};stamp(e,en,was&&le);if(was)e.h[e.h.length-1]=en;else e.h.push(en);save();refresh(e)}
     else if(was&&le.w===v){e.h.pop();save();refresh(e);if(T&&T.name===e.name)stopTimer()}
-    else{setW(e,v);const ent={d:t,w:v};if(isC(e))ent.m=cardioDoneMin(e);if(was)e.h[e.h.length-1]=ent;else e.h.push(ent);save();refresh(e)}
+    else{setW(e,v);const ent={d:t,w:v};if(isC(e))ent.m=cardioDoneMin(e);stamp(e,ent,was&&le);if(was)e.h[e.h.length-1]=ent;else e.h.push(ent);save();refresh(e)}
   },
   sets:(e)=>{const li=e.h.length-1;entryModal(e,li>=0&&e.h[li].d===today()?li:-1)},
-  rest:(e)=>{startTimer(e)},
+  rest:(e)=>{if(!e.tt||Date.now()-e.tt>TT_MAX){e.tt=Date.now();save()}startTimer(e)},
   hist:(e)=>{UI.hist[e.id]=!UI.hist[e.id];refresh(e);scrollCharts()},
   edit:(e)=>{
     const slot=findSlot(e.id);
@@ -705,6 +717,7 @@ function entryModal(e,idx){
     const ent={d:d,w:Math.max(...out.map((r)=>r.w))};
     if(!c&&(out.length>1||out[0].r))ent.s=out;
     if(c)ent.m=old&&old.m>0?old.m:cardioDoneMin(e);
+    stamp(e,ent,old);
     if(old)e.h[idx]=ent;else e.h.push(ent);
     e.h.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
     if(e.h[e.h.length-1]===ent&&!hasSer(e))setW(e,ent.w);
@@ -1170,7 +1183,13 @@ function histModal(){
 const CAL={y:0,m:0};
 function pad2(n){return String(n).padStart(2,"0")}
 function dkey(dt){return dt.getFullYear()+"-"+pad2(dt.getMonth()+1)+"-"+pad2(dt.getDate())}
-function workoutSet(){const s={};S.days.forEach((d)=>{d.ex.forEach((e)=>{allVariants(e).forEach((v)=>{v.h.forEach((x)=>{s[x.d]=true})})})});return s}
+/* Per ogni data: true, oppure [inizio,fine] se ci sono gli orari */
+function workoutSet(){const s={};S.days.forEach((d)=>{d.ex.forEach((e)=>{allVariants(e).forEach((v)=>{v.h.forEach((x)=>{
+  if(!x.t){if(!s[x.d])s[x.d]=true;return}
+  const r=s[x.d],i=startOf(v,x);
+  s[x.d]=Array.isArray(r)?[Math.min(r[0],i),Math.max(r[1],x.t)]:[i,x.t];
+})})})});return s}
+function hhmm(ms){const d=new Date(ms);return pad2(d.getHours())+":"+pad2(d.getMinutes())}
 function weekCount(set,mon){let n=0;for(let i=0;i<7;i++){const x=new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+i);if(set[dkey(x)])n++}return n}
 function mondayOf(dt){const x=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
 function calModal(){
@@ -1186,8 +1205,8 @@ function calModal(){
     let g=document.getElementById("cg"),h="";
     for(let i=0;i<off;i++)h+="<span></span>";
     for(let day=1;day<=n;day++){
-      const k=CAL.y+"-"+pad2(CAL.m+1)+"-"+pad2(day),on=!!set[k],isToday=k===dkey(now);
-      h+=`<div class="cd${on?' on':''}${isToday?' today':''}">${day}</div>`;
+      const k=CAL.y+"-"+pad2(CAL.m+1)+"-"+pad2(day),on=set[k],isToday=k===dkey(now),ore=Array.isArray(on)?`<small>${hhmm(on[0])}<br>${hhmm(on[1])}</small>`:"";
+      h+=`<div class="cd${on?' on':''}${isToday?' today':''}">${day}${ore}</div>`;
     }
     g.innerHTML=h;
     let mon=mondayOf(now),wk=weekCount(set,mon),mc=0;
