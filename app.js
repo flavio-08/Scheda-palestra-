@@ -908,7 +908,12 @@ function dayModal(){
     S.days.splice(S.cur,1);S.cur=0;save();closeM();render();gcPhotos();
   };
 }
-document.getElementById("add").onclick=addModal;
+/* "+ Esercizio": mostra o nasconde i due tasti sopra */
+const addMenu=document.getElementById("addmenu");
+document.getElementById("add").onclick=()=>{addMenu.hidden=!addMenu.hidden};
+document.getElementById("ad_new").onclick=()=>{addMenu.hidden=true;exModal(null,null)};
+document.getElementById("ad_rec").onclick=()=>{addMenu.hidden=true;pickModal()};
+document.addEventListener("pointerdown",(ev)=>{if(!ev.target.closest("#add,#addmenu"))addMenu.hidden=true});
 document.getElementById("editDay").onclick=dayModal;
 
 /* Correzione automatica dei nomi */
@@ -1088,14 +1093,6 @@ document.getElementById("reorder").onclick=function(){UI.ro=!UI.ro;this.textCont
 const GRP=[["petto","Petto"],["schiena","Schiena"],["spalle","Spalle"],["gambe","Gambe"],["bicipiti","Bicipiti"],["tricipiti","Tricipiti"],["addome","Addome"],["cardio","Cardio"],["altro","Altro"]];
 function recRow(i,name,sub){return `<button class="btn sec rec" data-i="${i}">${esc(name)}<span class="meta">${esc(sub)}</span></button>`}
 
-/* "+ Esercizio": nuovo oppure recuperato da un altro giorno */
-function addModal(){
-  sheet.innerHTML='<b class="mt">Aggiungi esercizio</b><button class="btn" id="ad_new">Nuovo esercizio</button><button class="btn sec" id="ad_rec">Recupera esercizio</button><button class="btn sec" id="ad_c">Annulla</button>';
-  modal.classList.add("show");
-  document.getElementById("ad_new").onclick=()=>{exModal(null,null)};
-  document.getElementById("ad_rec").onclick=pickModal;
-  document.getElementById("ad_c").onclick=closeM;
-}
 function pickModal(){
   const found=[];
   S.days.forEach((d)=>{if(d!==day())d.ex.forEach((r)=>allVariants(r).forEach((v)=>found.push({d:d,r:r,v:v,g:kindOf(v)})))});
