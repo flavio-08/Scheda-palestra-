@@ -1098,7 +1098,7 @@ function pickModal(){
   S.days.forEach((d)=>{if(d!==day())d.ex.forEach((r)=>allVariants(r).forEach((v)=>found.push({d:d,r:r,v:v,g:kindOf(v)})))});
   const [hq,hr]=searchPage("Recupera esercizio");
   let g=null;
-  hq.insertAdjacentHTML("afterend",`<div class="qs">${[["","Tutti"]].concat(GRP).map((x)=>`<button class="chip" data-k="${x[0]}">${x[1]}</button>`).join("")}</div>`);
+  hq.insertAdjacentHTML("afterend",`<button class="chip" data-k="">Tutti gli esercizi</button><div class="qs">${GRP.map((x)=>`<button class="chip" data-k="${x[0]}">${x[1]}</button>`).join("")}</div>`);
   const chips=sheet.querySelectorAll("[data-k]");
   function list(){
     const q=nz(hq.value);
