@@ -32,7 +32,7 @@ La mia scheda ti accompagna in palestra, dal primo esercizio all’ultima serie.
 | 📈 **Storico e andamento** | Controlla grafici di pesi e velocità, nuovi record, calendario presenze con ora di inizio e fine, e peso corporeo. |
 | 🚀 **Aumento carico** | Quando completi l’obiettivo, ti suggerisce di aumentare il peso. |
 | ✍️ **Nomi e icone** | Corregge i nomi più comuni degli esercizi e sceglie l’icona del gruppo muscolare. |
-| ♻️ **Recupero varianti** | Sposta una variante già creata su un altro esercizio, con il suo storico. |
+| ♻️ **Recupero esercizi e varianti** | Riprende un esercizio da un altro giorno (spostandolo o copiandolo) o una variante già creata. |
 | ↕️ **Riordino** | Cambia l’ordine degli esercizi del giorno. |
 | 🎧 **Musica a portata di mano** | Collega la tua playlist preferita e aprila subito mentre ti alleni. |
 | 🎨 **Stile su misura** | Scegli colori, tema chiaro/scuro o sfondo personalizzato e aggiungi foto ai tuoi esercizi. |

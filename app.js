@@ -740,7 +740,7 @@ function moveVar(from,to,v){
 function recModal(root){
   const g=kindOf(root),found=[];
   S.days.forEach((d)=>d.ex.forEach((r)=>{if(r!==root&&kindOf(r)===g)(r.vars||[]).forEach((v)=>found.push({d:d,r:r,v:v}))}));
-  const rows=found.map((f,i)=>`<button class="btn sec rec" data-i="${i}">${esc(f.v.name)}<span class="meta">${esc(f.d.name)} · ora in ${esc(f.r.name)}</span></button>`).join("");
+  const rows=found.map((f,i)=>recRow(i,f.v.name,`${f.d.name} · ora in ${f.r.name}`)).join("");
   sheet.innerHTML=`<b class="mt">Recupera variante</b><div class="meta">Verrà spostata in <b>${esc(root.name)}</b> con il suo storico.</div>${rows||'<div class="meta">Nessuna variante in questo gruppo.</div>'}<button class="btn sec" id="rec_back">Chiudi</button>`;
   modal.classList.add("show");
   sheet.querySelectorAll("[data-i]").forEach((b)=>{b.onclick=()=>{const f=found[b.dataset.i];moveVar(f.r,root,f.v);save();closeM();render()}});
@@ -908,7 +908,7 @@ function dayModal(){
     S.days.splice(S.cur,1);S.cur=0;save();closeM();render();gcPhotos();
   };
 }
-document.getElementById("add").onclick=()=>{exModal(null,null)};
+document.getElementById("add").onclick=addModal;
 document.getElementById("editDay").onclick=dayModal;
 
 /* Correzione automatica dei nomi */
@@ -1086,6 +1086,50 @@ function schedaIniziale(){
 document.getElementById("reorder").onclick=function(){UI.ro=!UI.ro;this.textContent=UI.ro?"Fine":"Riordina";setFilter(UI.ro?"all":"todo");renderList()};
 
 const GRP=[["petto","Petto"],["schiena","Schiena"],["spalle","Spalle"],["gambe","Gambe"],["bicipiti","Bicipiti"],["tricipiti","Tricipiti"],["addome","Addome"],["cardio","Cardio"],["altro","Altro"]];
+function recRow(i,name,sub){return `<button class="btn sec rec" data-i="${i}">${esc(name)}<span class="meta">${esc(sub)}</span></button>`}
+
+/* "+ Esercizio": nuovo oppure recuperato da un altro giorno */
+function addModal(){
+  sheet.innerHTML='<b class="mt">Aggiungi esercizio</b><button class="btn" id="ad_new">Nuovo esercizio</button><button class="btn sec" id="ad_rec">Recupera esercizio</button><button class="btn sec" id="ad_c">Annulla</button>';
+  modal.classList.add("show");
+  document.getElementById("ad_new").onclick=()=>{exModal(null,null)};
+  document.getElementById("ad_rec").onclick=pickModal;
+  document.getElementById("ad_c").onclick=closeM;
+}
+function pickModal(){
+  const found=[];
+  S.days.forEach((d)=>{if(d!==day())d.ex.forEach((r)=>allVariants(r).forEach((v)=>found.push({d:d,r:r,v:v,g:kindOf(v)})))});
+  const [hq,hr]=searchPage("Recupera esercizio");
+  let g=null;
+  hq.insertAdjacentHTML("afterend",`<div class="qs">${[["","Tutti"]].concat(GRP).map((x)=>`<button class="chip" data-k="${x[0]}">${x[1]}</button>`).join("")}</div>`);
+  const chips=sheet.querySelectorAll("[data-k]");
+  function list(){
+    const q=nz(hq.value);
+    if(g===null&&!q){hr.innerHTML='<div class="meta">Scegli la parte del corpo o cerca per nome.</div>';return}
+    const rows=found.map((f,i)=>(!g||f.g===g)&&nz(f.v.name).includes(q)?recRow(i,f.v.name,f.r===f.v?f.d.name:`${f.d.name} · variante di ${f.r.name}`):"").join("");
+    hr.innerHTML=rows?`<div style="display:grid;gap:8px">${rows}</div>`:'<div class="meta">Nessun esercizio trovato negli altri giorni.</div>';
+    hr.querySelectorAll("[data-i]").forEach((b)=>{b.onclick=()=>{takeModal(found[b.dataset.i])}});
+  }
+  chips.forEach((c)=>{c.onclick=()=>{g=c.dataset.k;chips.forEach((x)=>{x.classList.toggle("si",x===c)});list()}});
+  hq.oninput=list;list();
+}
+function takeModal(f){
+  modal.classList.remove("page");
+  sheet.innerHTML=`<b class="mt">${esc(f.v.name)}</b><div class="meta">Si trova in <b>${esc(f.d.name)}</b>. Vuoi rimuoverlo da lì o crearne una copia?</div><button class="btn" id="tk_mv">Rimuovi da ${esc(f.d.name)} e sposta qui</button><button class="btn sec" id="tk_cp">Crea una copia</button><button class="btn sec" id="tk_back">Indietro</button>`;
+  document.getElementById("tk_mv").onclick=()=>{takeEx(f,false)};
+  document.getElementById("tk_cp").onclick=()=>{takeEx(f,true)};
+  document.getElementById("tk_back").onclick=pickModal;
+}
+/* Spostando si porta dietro lo storico; la copia parte con gli stessi valori ma senza storico */
+function takeEx(f,copy){
+  let e=f.v;
+  if(copy){
+    e=JSON.parse(JSON.stringify(e));
+    allVariants(e).forEach((v)=>{v.id=uid();v.h=[];delete v.sug;delete v.tt});
+  }else if(f.r===e)f.d.ex=f.d.ex.filter((x)=>x!==e);
+  else{f.r.vars=f.r.vars.filter((x)=>x!==e);UI.vslide[f.r.id]=0}
+  normEx(e);day().ex.push(e);save();closeM();render();toast(`${e.name} aggiunto a ${day().name}`);
+}
 function iconModal(e){
   sheet.innerHTML=`<b class="mt">Icona di ${esc(e.name)}</b><div class="meta">Scegli il gruppo: icona e colore cambiano subito.</div><div class="qs" id="ipk"></div><button class="btn sec" id="ip_photo">Usa una mia foto</button>${(e.img||e.icon)?'<button class="btn sec" id="ip_clear">Torna all’automatica</button>':''}<button class="btn sec" id="ip_c">Chiudi</button>`;
   const box=document.getElementById("ipk");
@@ -1156,10 +1200,14 @@ function lineChart(rows){
   return `<div class="cw" style="overflow-x:auto;margin-top:8px;min-width:0;max-width:100%">${s}</svg></div>`;
 }
 function scrollCharts(){Array.prototype.forEach.call(document.querySelectorAll(".cw"),(c)=>{c.scrollLeft=c.scrollWidth})}
-function histModal(){
-  sheet.innerHTML='<div style="position:sticky;top:0;z-index:2;background:var(--bg);display:grid;gap:8px"><div class="hdr"><b>Storico pesi</b><button class="xclose" id="hx" aria-label="Chiudi"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div><input id="hq" type="search" placeholder="Cerca esercizio"></div><div id="hres"></div>';
+/* Pagina intera con titolo, chiusura e ricerca: restituisce [campo, risultati] */
+function searchPage(title){
+  sheet.innerHTML='<div style="position:sticky;top:0;z-index:2;background:var(--bg);display:grid;gap:8px"><div class="hdr"><b>'+title+'</b><button class="xclose" id="hx" aria-label="Chiudi"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div><input id="hq" type="search" placeholder="Cerca esercizio"></div><div id="hres"></div>';
   modal.classList.add("show","page");document.getElementById("hx").onclick=closeM;
-  const hq=document.getElementById("hq"),hr=document.getElementById("hres");
+  return [document.getElementById("hq"),document.getElementById("hres")];
+}
+function histModal(){
+  const [hq,hr]=searchPage("Storico pesi");
   function list(){
     const gs=allHistory(hq.value);
     if(!gs.length){hr.innerHTML='<div class="meta" style="padding:10px 0">Nessun esercizio con registrazioni.</div>';return}
