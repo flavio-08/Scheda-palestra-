@@ -49,7 +49,7 @@ h1{margin:0;font-size:clamp(22px,3vw,28px);letter-spacing:-.3px}
 .vtrack::-webkit-scrollbar{display:none}
 .vslide{flex:0 0 100%;width:100%;scroll-snap-align:start;scroll-snap-stop:always;padding:14px;min-width:0}
 .vslide.vadd{display:grid;grid-template-columns:1fr;align-content:center;align-items:center;text-align:center;gap:8px;background:color-mix(in srgb,var(--chip) 35%,transparent)}
-.vadd>.vadd-ic{grid-column:1/-1;justify-self:center}.vadd>.name,.vadd>.meta{grid-column:1/-1}.vadd .meta{font-size:13px;max-width:none!important}.vadd .btn{width:100%;height:auto;min-height:40px;padding:8px 6px;font-size:15px}.vadd-ic{width:40px;height:40px;border-radius:12px;background:color-mix(in srgb,var(--ac) 14%,transparent);color:var(--ac);display:grid;place-items:center;font-size:22px;font-weight:800}
+.vadd>.vadd-ic{grid-column:1/-1;justify-self:center}.vadd>.name,.vadd>.meta{grid-column:1/-1}.vadd .meta{font-size:13px;max-width:none!important}.vadd .btn{width:auto;justify-self:center;height:auto;min-height:40px;padding:8px 22px;font-size:15px}.vadd-ic{width:40px;height:40px;border-radius:12px;background:color-mix(in srgb,var(--ac) 14%,transparent);color:var(--ac);display:grid;place-items:center;font-size:22px;font-weight:800}
 
 .head{display:flex;gap:8px;align-items:center}
 .ic{position:relative;flex:none;width:58px;height:58px;border-radius:17px;background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--c);display:grid;place-items:center;border:0;padding:0;overflow:hidden}
