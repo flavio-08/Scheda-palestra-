@@ -110,11 +110,9 @@ function packPhotos(o){
 function migratePhotos(){packPhotos(S).then((ch)=>{if(ch)persist();gcPhotos()}).catch(()=>{})}
 function photoData(ref){return idb("readonly",(st)=>st.get(ref),"photos").then((b)=>b?blobToData(b):"").catch(()=>"")}
 function backupJson(){
-  const copy=JSON.parse(JSON.stringify(S)),jobs=[],t=today();
+  const copy=JSON.parse(JSON.stringify(S)),jobs=[];
   function unpack(h,k){if(h[k]&&!isData(h[k]))jobs.push(photoData(h[k]).then((u)=>{h[k]=u}))}
-  /* oggi non risulta completato: tolgo la registrazione di oggi, restano pesi e ripetizioni attuali */
   copy.days.forEach((d)=>{(d.ex||[]).forEach((e)=>{allVariants(e).forEach((v)=>{
-    const l=v.h&&v.h[v.h.length-1];if(l&&l.d===t)v.h.pop();
     unpack(v,"img");
   })})});
   return Promise.all(jobs).then(()=>JSON.stringify(copy));
@@ -338,6 +336,9 @@ function tgtVals(e){if(e.tg&&rpOk(e.tg.lo))return {lo:e.tg.lo,hi:rpOk(e.tg.hi)?e
 function tgtTxt(e){if(e.tg&&rpOk(e.tg.lo)){let lo=e.tg.lo,hi=rpOk(e.tg.hi)?e.tg.hi:lo;if(typeof lo=="number"&&typeof hi=="number"&&hi<lo){const t=lo;lo=hi;hi=t}return e.sets+"x"+(lo===hi?lo:lo+"/"+hi)}return e.sets+"x"+minMax(e)}
 function repAt(e,i){const l=repList(e);return l[Math.min(i,l.length-1)]}
 function stepOf(e){return e.step||(isC(e)?0.5:2.5)}
+/* Serie saltate oggi: dalla registrazione di oggi, oppure segnate prima di registrare */
+function skippedOf(e){const l=e.h[e.h.length-1];return l&&l.d===today()&&l.s?l.s.map((s,i)=>s.n?i:-1).filter((i)=>i>=0):(e.sk&&e.sk.d===today()?e.sk.i:[])}
+function maxW(s){const dn=s.filter((x)=>!x.n);return Math.max.apply(null,(dn.length?dn:s).map((x)=>x.w))}
 function setsTxt(x){return x.s.map((s)=>(s.n?"✗ ":"")+fmt(s.w)+(s.r?`×${s.r}`:"")).join(" · ")}
 function isC(e){return e.mode?e.mode==="cardio":kind(e.name)==="cardio"}
 function renderTabs(){
@@ -390,9 +391,9 @@ function slideHtml(e,root,vIdx){
     }
     const hist=UI.hist[e.id]?`<div class="hist">${lineChart(e.h.slice(-12))}${e.h.length?e.h.map((x,i)=>({x:x,i:i})).reverse().slice(0,15).map((o)=>{const x=o.x;return `<div data-act="hi" data-i="${o.i}"><span>${showDate(x.d)}${x.s?`<i class="meta" style="display:block;font-style:normal">${setsTxt(x)}</i>`:(x.m?`<i class="meta" style="display:block;font-style:normal">${x.m} min</i>`:'')}</span><b>${fmt(x.w)} ${u} ✎</b></div>`}).join("")+'<div class="meta">Tocca una riga per modificarla o eliminarla.</div>':'<div>Ancora nessun dato</div>'}</div>`:"";
     const fatto=last&&last.d===today();
-    /* Serie saltate nell'ultima registrazione: X sul quadrato oggi, avviso nella nota dopo */
-    const sk=last&&last.s?last.s.map((s,i)=>s.n?i:-1).filter((i)=>i>=0):[];
-    const warn=!fatto&&sk.length?`<div class="meta warn">⚠️ serie ${sk.map((i)=>i+1).join(", ")} ${sk.length>1?"saltate":"saltata"} l’ultima volta</div>`:"";
+    /* Serie saltate: X sul quadrato oggi, avviso nella nota la volta dopo */
+    const sk=skippedOf(e),lk=!fatto&&last&&last.s?last.s.map((s,i)=>s.n?i:-1).filter((i)=>i>=0):[];
+    const warn=lk.length?`<div class="meta warn">⚠️ serie ${lk.map((i)=>i+1).join(", ")} ${lk.length>1?"saltate":"saltata"} l’ultima volta</div>`:"";
     const doneOther=!fatto?doneItemToday(root):null;
     const curW=hs&&sl>=0?wAt(e,sl):e.w;
     const curR=hs&&sl>=0?repAt(e,sl):e.reps;
@@ -400,7 +401,7 @@ function slideHtml(e,root,vIdx){
     const repCtrl=c
       ?`<div class="ctrl-group"><button type="button" class="step" data-act="tminus" aria-label="Diminuisci minuti fatti">−</button><input class="rval" type="text" inputmode="numeric" value="${esc(curMin)}" data-act="t" aria-label="Minuti fatti"><span class="kg">min</span><button type="button" class="step" data-act="tplus" aria-label="Aumenta minuti fatti">+</button></div>`
       :`<div class="ctrl-group"><button type="button" class="step" data-act="rminus" aria-label="Diminuisci ripetizioni">−</button><input class="rval" type="text" inputmode="numeric" value="${esc(curR)}" data-act="r" aria-label="Ripetizioni"><span class="kg">rip</span><button type="button" class="step" data-act="rplus" aria-label="Aumenta ripetizioni">+</button></div>`;
-    return `<div class="vslide" data-eid="${e.id}"><div class="head"><button class="ic" data-act="iconpick" style="--c:${COL[k]}" aria-label="Cambia foto">${photoUrl(e.img)?`<img src="${photoUrl(e.img)}" alt="">`:iconSvg(k)}<b><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg></b></button><div class="hb"><div class="name">${esc(e.name)}</div><div class="chips">${c&&!hs?`<span class="chip"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg> ${esc(cTarget)}</span>`:''}${c?'':`<span class="chip">${tgtTxt(e)}</span>`}${e.rest?`<button class="chip rest" data-act="rest"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg> Pausa ${fmtT(e.rest)}</button>`:''}</div></div><button class="more" data-act="edit" aria-label="Modifica">✎</button>${UI.ro&&vIdx===-1?'<div class="mvbox"><button class="more mv" data-act="mv" data-d="-1" aria-label="Sposta su">▲</button><button class="more mv" data-act="mv" data-d="1" aria-label="Sposta giù">▼</button></div>':''}</div>${doneOther?`<div class="meta" style="margin-top:8px;color:var(--ok);font-weight:700">✓ Oggi hai svolto la variante: ${esc(doneOther.name)}</div>`:''}${hs?`<div class="sps">${seriesOf(e).map((s,i)=>`<button class="sp${sl===i?' on':''}${fatto&&sk.includes(i)?' skip':''}" data-act="selser" data-si="${i}"><small>Serie ${i+1}</small><span class="sv"><span><b>${s.r}</b><small>Rip</small></span><i>×</i><span><b>${fmt(s.w)}</b><small>${u}</small></span></span></button>`).join("")}</div>`:''}${hs||c?'':`<div class="last">${info}</div>`}${sugHtml(e)}${hs?`<div class="selrow"><button class="chip selall${sl<0?' on':''}" data-act="selser" data-si="-1">⇅ Tutte</button><span class="meta">Stai modificando: <b>${sl<0?'tutte le serie':`Serie ${sl+1}`}</b></span></div>`:''}<div class="ctrl-box"><div class="ctrl-stack"><div class="ctrl-group"><button type="button" class="step" data-act="minus" aria-label="Diminuisci ${u}">−</button><input class="w" type="number" inputmode="decimal" step="0.5" value="${curW}" data-act="w" aria-label="Peso in ${u}"><span class="kg">${u}</span><button type="button" class="step" data-act="plus" aria-label="Aumenta ${u}">+</button></div>${repCtrl}</div><button type="button" class="btn${fatto?' ok':''}" data-act="log">${fatto?(last.s?'✓ Serie':'✓ Fatto ✕'):'Registra'}</button></div><div class="nota">${warn}${(e.note||UI.note[e.id])?`<textarea data-act="note" rows="3" placeholder="Scrivi una nota (es. sedile al 4, presa stretta)">${esc(e.note||"")}</textarea>`:'<button class="link" data-act="addnote"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16z"/></svg> Aggiungi nota</button>'}</div><button class="link" data-act="hist" style="margin-top:6px">${UI.hist[e.id]?'Nascondi storico':(c?'Storico velocità':'Storico pesi')}</button>${c?'':`<button class="link" data-act="sets" style="margin-top:6px;margin-left:16px">${fatto&&last.s?'Modifica le serie':'Segna le serie'}</button>`}${hist}</div>`;
+    return `<div class="vslide" data-eid="${e.id}"><div class="head"><button class="ic" data-act="iconpick" style="--c:${COL[k]}" aria-label="Cambia foto">${photoUrl(e.img)?`<img src="${photoUrl(e.img)}" alt="">`:iconSvg(k)}<b><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg></b></button><div class="hb"><div class="name">${esc(e.name)}</div><div class="chips">${c&&!hs?`<span class="chip"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg> ${esc(cTarget)}</span>`:''}${c?'':`<span class="chip">${tgtTxt(e)}</span>`}${e.rest?`<button class="chip rest" data-act="rest"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg> Pausa ${fmtT(e.rest)}</button>`:''}</div></div><button class="more" data-act="edit" aria-label="Modifica">✎</button>${UI.ro&&vIdx===-1?'<div class="mvbox"><button class="more mv" data-act="mv" data-d="-1" aria-label="Sposta su">▲</button><button class="more mv" data-act="mv" data-d="1" aria-label="Sposta giù">▼</button></div>':''}</div>${doneOther?`<div class="meta" style="margin-top:8px;color:var(--ok);font-weight:700">✓ Oggi hai svolto la variante: ${esc(doneOther.name)}</div>`:''}${hs?`<div class="sps">${seriesOf(e).map((s,i)=>`<button class="sp${sl===i?' on':''}${sk.includes(i)?' skip':''}" data-act="selser" data-si="${i}"><span class="sk" data-act="skipser" data-si="${i}" aria-label="Serie non fatta">${sk.includes(i)?"↩":"✕"}</span><small>Serie ${i+1}</small><span class="sv"><span><b>${s.r}</b><small>Rip</small></span><i>×</i><span><b>${fmt(s.w)}</b><small>${u}</small></span></span></button>`).join("")}</div>`:''}${hs||c?'':`<div class="last">${info}</div>`}${sugHtml(e)}${hs?`<div class="selrow"><button class="chip selall${sl<0?' on':''}" data-act="selser" data-si="-1">⇅ Tutte</button><span class="meta">Stai modificando: <b>${sl<0?'tutte le serie':`Serie ${sl+1}`}</b></span></div>`:''}<div class="ctrl-box"><div class="ctrl-stack"><div class="ctrl-group"><button type="button" class="step" data-act="minus" aria-label="Diminuisci ${u}">−</button><input class="w" type="number" inputmode="decimal" step="0.5" value="${curW}" data-act="w" aria-label="Peso in ${u}"><span class="kg">${u}</span><button type="button" class="step" data-act="plus" aria-label="Aumenta ${u}">+</button></div>${repCtrl}</div><button type="button" class="btn${fatto?' ok':''}" data-act="log">${fatto?(last.s?'✓ Serie':'✓ Fatto ✕'):'Registra'}</button></div><div class="nota">${warn}${(e.note||UI.note[e.id])?`<textarea data-act="note" rows="3" placeholder="Scrivi una nota (es. sedile al 4, presa stretta)">${esc(e.note||"")}</textarea>`:'<button class="link" data-act="addnote"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16z"/></svg> Aggiungi nota</button>'}</div><button class="link" data-act="hist" style="margin-top:6px">${UI.hist[e.id]?'Nascondi storico':(c?'Storico velocità':'Storico pesi')}</button>${hist}</div>`;
 }
 
 /* Card principale con carosello orizzontale per varianti + slide finale "Crea variante" */
@@ -534,11 +535,16 @@ const ACT={
     let v=parseFloat(String(sl.querySelector(".w").value).replace(",","."));if(isNaN(v))v=e.w;
     const t=today(),le=e.h.length?e.h[e.h.length-1]:null,was=!!(le&&le.d===t);
     if(was&&le.s){entryModal(e,e.h.length-1);return}
-    if(hasSer(e)){const en={d:t,w:topW(e),s:seriesOf(e)};stamp(e,en,was&&le);if(was)e.h[e.h.length-1]=en;else e.h.push(en);save();refresh(e)}
+    if(hasSer(e)){const en={d:t,s:seriesOf(e)};skippedOf(e).forEach((i)=>{if(en.s[i])en.s[i].n=1});en.w=maxW(en.s);delete e.sk;stamp(e,en,was&&le);if(was)e.h[e.h.length-1]=en;else e.h.push(en);save();refresh(e)}
     else if(was&&le.w===v){e.h.pop();save();refresh(e);if(T&&T.name===e.name)stopTimer()}
     else{setW(e,v);const ent={d:t,w:v};if(isC(e))ent.m=cardioDoneMin(e);stamp(e,ent,was&&le);if(was)e.h[e.h.length-1]=ent;else e.h.push(ent);save();refresh(e)}
   },
-  sets:(e)=>{const li=e.h.length-1;entryModal(e,li>=0&&e.h[li].d===today()?li:-1)},
+  skipser:(e,b)=>{
+    const i=+b.dataset.si,l=e.h[e.h.length-1];
+    if(l&&l.d===today()&&l.s){if(l.s[i].n)delete l.s[i].n;else l.s[i].n=1;l.w=maxW(l.s)}
+    else{const k=skippedOf(e);e.sk={d:today(),i:k.includes(i)?k.filter((x)=>x!==i):k.concat(i)}}
+    save();refresh(e);
+  },
   rest:(e)=>{if(!e.tt||Date.now()-e.tt>TT_MAX){e.tt=Date.now();save()}startTimer(e)},
   hist:(e)=>{UI.hist[e.id]=!UI.hist[e.id];refresh(e);scrollCharts()},
   edit:(e)=>{
@@ -701,9 +707,9 @@ document.addEventListener("keydown",(ev)=>{if(ev.key==="Escape"&&modal.classList
 /* Registrazione di un giorno */
 function entryModal(e,idx){
   const c=isC(e),u=c?"km/h":"kg",old=idx>=0?e.h[idx]:null;
-  const prev=!old&&e.h[e.h.length-1],nf=prev&&prev.s?prev.s.map((s,i)=>s.n?i+1:0).filter(Boolean):[],pre=!c&&old&&!old.s,rows=old&&old.s?old.s:c?[{w:old?old.w:e.w,r:""}]:Array.apply(null,Array(e.sets||3)).map((_,i)=>({w:old?old.w:wAt(e,i),r:repAt(e,i)}));
+  const pre=!c&&old&&!old.s,rows=old&&old.s?old.s:c?[{w:old?old.w:e.w,r:""}]:Array.apply(null,Array(e.sets||3)).map((_,i)=>({w:old?old.w:wAt(e,i),r:repAt(e,i)}));
   function rowHtml(r,i){return `<div class="setrow"><span class="meta">${c?'Valore':`Serie ${i+1}`}</span><input data-sw type="number" inputmode="decimal" step="0.5" value="${r.w}" aria-label="${u}">${c?'':`<input data-sr type="number" inputmode="numeric" value="${r.r||""}" placeholder="rip" aria-label="Ripetizioni"><button type="button" class="chip${r.n?' si':''}" data-nf aria-label="Serie non fatta">✗</button>`}</div>`}
-  sheet.innerHTML=`<b class="mt">${old?"Modifica registrazione":"Segna le serie"} · ${esc(e.name)}</b><label>Data<input type="date" id="en_d" value="${old?old.d:today()}"></label><div class="meta">${c?'Velocità (km/h).':`Peso (kg) e ripetizioni di ogni serie. Nel grafico conta il peso più alto. ✗ = serie non fatta.${nf.length?` Ultima volta non fatta: serie ${nf.join(", ")}.`:''}${pre?` Qui vedi le serie e le ripetizioni della scheda (${e.sets||3} × ${repsTxt(e)}): correggi quelle che erano diverse.`:''}`}</div><div id="en_rows" style="display:grid;gap:8px">${rows.map(rowHtml).join("")}</div>${c?'':'<button class="chip" id="en_add" style="justify-self:start">+ Serie</button>'}<div class="meta" id="en_msg"></div><div class="row"><button class="btn sec fx" id="en_c">Annulla</button><button class="btn fx" id="en_ok">Salva</button></div>${old?'<button class="btn del" id="en_del">Elimina registrazione</button>':''}`;
+  sheet.innerHTML=`<b class="mt">Modifica registrazione · ${esc(e.name)}</b><label>Data<input type="date" id="en_d" value="${old?old.d:today()}"></label><div class="meta">${c?'Velocità (km/h).':`Peso (kg) e ripetizioni di ogni serie. Nel grafico conta il peso più alto. ✗ = serie non fatta.${pre?` Qui vedi le serie e le ripetizioni della scheda (${e.sets||3} × ${repsTxt(e)}): correggi quelle che erano diverse.`:''}`}</div><div id="en_rows" style="display:grid;gap:8px">${rows.map(rowHtml).join("")}</div>${c?'':'<button class="chip" id="en_add" style="justify-self:start">+ Serie</button>'}<div class="meta" id="en_msg"></div><div class="row"><button class="btn sec fx" id="en_c">Annulla</button><button class="btn fx" id="en_ok">Salva</button></div>${old?'<button class="btn del" id="en_del">Elimina registrazione</button>':''}`;
   modal.classList.add("show");
   const ad=document.getElementById("en_add");
   if(ad)ad.onclick=()=>{
@@ -718,7 +724,7 @@ function entryModal(e,idx){
     if(!out.length){msg.textContent="Scrivi almeno un valore.";return}
     const d=document.getElementById("en_d").value||today();
     if(e.h.some((x,i)=>x.d===d&&i!==idx)){msg.textContent="C’è già una registrazione in quella data: aprila dallo storico e modificala.";return}
-    const dn=out.filter((r)=>!r.n),ent={d:d,w:Math.max(...(dn.length?dn:out).map((r)=>r.w))};
+    const ent={d:d,w:maxW(out)};
     if(!c&&(out.length>1||out[0].r||out[0].n))ent.s=out;
     if(c)ent.m=old&&old.m>0?old.m:cardioDoneMin(e);
     stamp(e,ent,old);
@@ -1047,6 +1053,23 @@ function musicModal(){
 document.getElementById("music").onclick=()=>{if(S.music)openLink(S.music);else musicModal()};
 
 function bmsg(t){toast(t)}
+/* Ripristino: il file porta struttura e storico, ma quello che è già registrato qui non si perde */
+function mergeLocal(n){
+  const t=today(),loc={},ids={};
+  S.days.forEach((d)=>d.ex.forEach((r)=>allVariants(r).forEach((v)=>{loc[v.id]=v})));
+  n.days.forEach((d)=>d.ex.forEach((r)=>allVariants(r).forEach((v)=>{
+    const l=v.id&&loc[v.id];if(!l)return;
+    ids[v.id]=1;
+    const h=new Map((v.h||[]).map((x)=>[x.d,x])),vars=v.vars;
+    (l.h||[]).forEach((x)=>h.set(x.d,x));
+    if((l.h||[]).some((x)=>x.d===t))Object.assign(v,l,{vars:vars});
+    v.h=Array.from(h.values()).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
+  })));
+  S.days.forEach((ld)=>{
+    const nd=n.days.find((d)=>ld.id!=null&&d.id===ld.id)||n.days.find((d)=>d.name===ld.name);
+    if(nd)ld.ex.forEach((r)=>{if(!ids[r.id]&&allVariants(r).some((v)=>(v.h||[]).some((x)=>x.d===t)))nd.ex.push(r)});
+  });
+}
 document.getElementById("bkpick").onchange=(ev)=>{
   const f=ev.target.files&&ev.target.files[0];ev.target.value="";if(!f)return;
   const r=new FileReader();
@@ -1054,7 +1077,7 @@ document.getElementById("bkpick").onchange=(ev)=>{
     let bad=()=>{bmsg("File non valido: scegli il file di backup (allenamento-gg-mm-aaaa.json).")},n;
     try{n=JSON.parse(r.result);if(!validBackup(n))throw 0}catch(e){bad();return}
     packPhotos(n).then(()=>{
-      const prev=S,mu=S.music;S=n;S.cur=0;if(!S.music&&mu)S.music=mu;try{normalize()}catch(e){S=prev;throw e}UI.sel={};UI.hist={};UI.note={};UI.vslide={};save();flush();setLastFile(S.ts);applyTheme();render();bmsg("Dati ripristinati dal file.");gcPhotos();
+      mergeLocal(n);const prev=S,mu=S.music;S=n;S.cur=0;if(!S.music&&mu)S.music=mu;try{normalize()}catch(e){S=prev;throw e}UI.sel={};UI.hist={};UI.note={};UI.vslide={};save();flush();setLastFile(S.ts);applyTheme();render();bmsg("Dati ripristinati dal file.");gcPhotos();
     }).catch(bad);
   };
   r.readAsText(f);
