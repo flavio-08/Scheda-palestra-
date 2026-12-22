@@ -20,7 +20,7 @@ h1{margin:0;font-size:clamp(22px,3vw,28px);letter-spacing:-.3px}
 .hb2{background:rgba(255,255,255,.22);color:var(--acx);border:0;border-radius:12px;padding:9px 12px;font-weight:800;font-size:14px}
 .sw{display:flex;gap:10px;flex-wrap:wrap}
 .swb{width:44px;height:44px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 1px var(--bd)}
-.nota{margin-top:10px}
+.nota{margin-top:10px}.nota:empty{display:none}.links{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:6px}
 .nota textarea{font-size:16px;resize:none;min-height:64px}
 .unsaved{display:block;margin:10px 14px 0;width:calc(100% - 28px);border:0;border-radius:14px;background:#fef3c7;color:#92400e;font-weight:800;font-size:13px;padding:10px}
 .unsaved[hidden]{display:none}
@@ -48,7 +48,7 @@ h1{margin:0;font-size:clamp(22px,3vw,28px);letter-spacing:-.3px}
 .vtrack{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;align-items:stretch}
 .vtrack::-webkit-scrollbar{display:none}
 .vslide{flex:0 0 100%;width:100%;scroll-snap-align:start;scroll-snap-stop:always;padding:14px;min-width:0}
-.vslide.vadd{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:10px;min-height:210px;background:color-mix(in srgb,var(--chip) 35%,transparent)}
+.vslide.vadd{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:10px;contain:size;overflow-y:auto;background:color-mix(in srgb,var(--chip) 35%,transparent)}
 .vadd-ic{width:52px;height:52px;border-radius:16px;background:color-mix(in srgb,var(--ac) 14%,transparent);color:var(--ac);display:grid;place-items:center;font-size:28px;font-weight:800}
 
 .head{display:flex;gap:8px;align-items:center}
