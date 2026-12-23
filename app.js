@@ -6,7 +6,7 @@ const LS={
   del:(k)=>{try{localStorage.removeItem(k)}catch(e){}}
 };
 /* UI.vslide tiene traccia della variante attiva (indice slide) per ogni card principale */
-const UI={ro:false,filter:"todo",sel:{},hist:{},note:{},mode:null,photoFor:null,vslide:{}};
+const UI={ro:false,filter:"todo",sel:{},hist:{},cm:{},note:{},mode:null,photoFor:null,vslide:{}};
 const DEV={lastFile:+LS.get("scheda-lastfile",0)||0};
 function setLastFile(v){DEV.lastFile=v;idb("readwrite",(st)=>st.put(v,"scheda-lastfile")).then(()=>{LS.del("scheda-lastfile")}).catch(()=>{})}
 function uid(){return Math.random().toString(36).slice(2,9)}
@@ -389,7 +389,7 @@ function slideHtml(e,root,vIdx){
       info=`Ultimo: ${fmt(last.w)} ${u} · ${showDate(last.d)}`;
       if(prev){const df=Math.round((last.w-prev.w)*100)/100;if(df>0)info+=` <span class="up">▲ +${fmt(df)}</span>`;else if(df<0)info+=` <span class="down">▼ ${fmt(df)}</span>`;else info+=" ="}
     }
-    const hist=UI.hist[e.id]?`<div class="hist">${lineChart(e.h.slice(-12))}${e.h.length?e.h.map((x,i)=>({x:x,i:i})).reverse().slice(0,15).map((o)=>{const x=o.x;return `<div data-act="hi" data-i="${o.i}"><span>${showDate(x.d)}${x.s?`<i class="meta" style="display:block;font-style:normal">${setsTxt(x)}</i>`:(x.m?`<i class="meta" style="display:block;font-style:normal">${x.m} min</i>`:'')}</span><b>${fmt(x.w)} ${u} ✎</b></div>`}).join("")+'<div class="meta">Tocca una riga per modificarla o eliminarla.</div>':'<div>Ancora nessun dato</div>'}</div>`:"";
+    const hist=UI.hist[e.id]?`<div class="hist">${chartBlock(e.h.slice(-12),c,UI.cm[e.id]||"w")}${e.h.length?e.h.map((x,i)=>({x:x,i:i})).reverse().slice(0,15).map((o)=>{const x=o.x;return `<div data-act="hi" data-i="${o.i}"><span>${showDate(x.d)}${x.s?`<i class="meta" style="display:block;font-style:normal">${setsTxt(x)}</i>`:(x.m?`<i class="meta" style="display:block;font-style:normal">${x.m} min</i>`:'')}</span><b>${fmt(x.w)} ${u} ✎</b></div>`}).join("")+'<div class="meta">Tocca una riga per modificarla o eliminarla.</div>':'<div>Ancora nessun dato</div>'}</div>`:"";
     const fatto=last&&last.d===today();
     /* Serie saltate: X sul quadrato oggi, avviso nella nota la volta dopo */
     const sk=skippedOf(e),lk=!fatto&&last&&last.s?last.s.map((s,i)=>s.n?i:-1).filter((i)=>i>=0):[];
@@ -457,7 +457,7 @@ function morph(a,b){
   let i,x;
   for(i=a.attributes.length-1;i>=0;i--){x=a.attributes[i].name;if(!b.hasAttribute(x))a.removeAttribute(x)}
   for(i=0;i<b.attributes.length;i++){x=b.attributes[i];if(a.getAttribute(x.name)!==x.value)a.setAttribute(x.name,x.value)}
-  if(a.nodeName==="INPUT"){const v=b.getAttribute("value");if(a.value!==v)a.value=v;return}
+  if(a.nodeName==="INPUT"){if(a!==document.activeElement){const v=b.getAttribute("value");if(a.value!==v)a.value=v}return}
   if(a.nodeName==="TEXTAREA"){if(a!==document.activeElement&&a.value!==b.value)a.value=b.value;return}
   const ac=[].slice.call(a.childNodes),bc=[].slice.call(b.childNodes);
   bc.forEach((n,k)=>{if(k<ac.length)morph(ac[k],n);else a.appendChild(n)});
@@ -548,6 +548,7 @@ const ACT={
   },
   rest:(e)=>{if(!e.tt||Date.now()-e.tt>TT_MAX){e.tt=Date.now();save()}startTimer(e)},
   hist:(e)=>{UI.hist[e.id]=!UI.hist[e.id];refresh(e);scrollCharts()},
+  chartmode:(e,b)=>{UI.cm[e.id]=b.dataset.cm;refresh(e);scrollCharts()},
   edit:(e)=>{
     const slot=findSlot(e.id);
     exModal(e,slot&&slot.vIdx>=0?slot.root:null);
@@ -572,15 +573,25 @@ document.getElementById("list").addEventListener("click",(ev)=>{
   const target=(b.dataset.act==="vgo"||b.dataset.act==="addvar"||b.dataset.act==="recvar")?findRoot(c.dataset.id):slideTarget(b,c);
   if(target)fn(target,b,c);
 });
-document.getElementById("list").addEventListener("change",(ev)=>{
+/* Peso, ripetizioni e minuti scritti con la tastiera: live=true mentre scrivi, false quando chiudi il campo */
+const wOld={};
+function fieldApply(ev,live){
   const t=ev.target,a=t.dataset.act;if(a!=="w"&&a!=="r"&&a!=="t")return;
   const sl=t.closest(".vslide[data-eid]"),e=sl?findEx(sl.dataset.eid):findRoot(t.closest(".card").dataset.id);
   const v=parseFloat(String(t.value).replace(",","."));
   if(!e)return;
-  if(a==="w"){if(!isNaN(v)){const o=topW(e);adjW(e,selOf(e),v,null);syncToday(e);save();refresh(e);liveUp(e,o)}return}
+  if(a==="w"){
+    if(isNaN(v))return;
+    if(wOld[e.id]===undefined)wOld[e.id]=topW(e);
+    adjW(e,selOf(e),v,null);syncToday(e);save();refresh(e);
+    if(!live){const o=wOld[e.id];delete wOld[e.id];liveUp(e,o)}
+    return;
+  }
   if(v>=1){if(a==="r")setReps(e,selOf(e),Math.round(v));else e.doneMin=Math.round(v);syncToday(e);save()}
-  refresh(e);
-});
+  if(!live||v>=1)refresh(e);
+}
+document.getElementById("list").addEventListener("input",(ev)=>{fieldApply(ev,true)});
+document.getElementById("list").addEventListener("change",(ev)=>{fieldApply(ev,false)});
 document.getElementById("tabs").addEventListener("click",(ev)=>{
   const b=ev.target.closest("button");if(!b)return;
   if(b.dataset.day!==undefined){S.cur=+b.dataset.day;dirty=true;clearTimeout(saveT);saveT=setTimeout(flush,300);render()}
@@ -702,6 +713,13 @@ document.getElementById("tstop").onclick=stopTimer;
 
 const modal=document.getElementById("modal"),sheet=document.getElementById("sheet");
 function closeM(){modal.classList.remove("show","page");UI.mode=null}
+/* Con una finestra aperta la pagina sotto resta ferma: si blocca in automatico ogni volta che "show" cambia */
+let lockY=0;
+new MutationObserver(()=>{
+  const open=modal.classList.contains("show"),locked=document.body.classList.contains("modal-open");
+  if(open&&!locked){lockY=window.scrollY;document.body.style.top=-lockY+"px";document.body.classList.add("modal-open")}
+  else if(!open&&locked){document.body.classList.remove("modal-open");document.body.style.top="";window.scrollTo({top:lockY,behavior:"instant"})}
+}).observe(modal,{attributes:true,attributeFilter:["class"]});
 modal.addEventListener("click",(ev)=>{if(ev.target===modal)closeM()});
 document.addEventListener("keydown",(ev)=>{if(ev.key==="Escape"&&modal.classList.contains("show"))closeM()});
 
@@ -1121,21 +1139,47 @@ document.getElementById("reorder").onclick=function(){UI.ro=!UI.ro;this.textCont
 const GRP=[["petto","Petto"],["schiena","Schiena"],["spalle","Spalle"],["gambe","Gambe"],["bicipiti","Bicipiti"],["tricipiti","Tricipiti"],["addome","Addome"],["cardio","Cardio"],["altro","Altro"]];
 function recRow(i,name,sub){return `<button class="btn sec rec" data-i="${i}">${esc(name)}<span class="meta">${esc(sub)}</span></button>`}
 
+const grpBtns=()=>GRP.map((x)=>`<button class="chip" data-k="${x[0]}">${x[1]}</button>`).join("");
+/* Chip dei gruppi muscolari sotto la ricerca: g0=null nessuno scelto, ""=tutti. Restituisce {el,get} */
+function groupChips(hq,on,g0){
+  let g=g0;
+  hq.insertAdjacentHTML("afterend",`<div class="gchips" style="display:grid;gap:8px"><button class="chip" data-k="">Tutti gli esercizi</button><div class="qs">${grpBtns()}</div></div>`);
+  const el=sheet.querySelector(".gchips"),chips=el.querySelectorAll("[data-k]");
+  const mark=()=>{chips.forEach((x)=>{x.classList.toggle("si",g!==null&&x.dataset.k===g)})};
+  chips.forEach((c)=>{c.onclick=()=>{g=c.dataset.k;mark();on()}});
+  mark();
+  return {el:el,get:()=>g};
+}
+/* Pulsante "Filtra" con pannello: ordine A-Z / Z-A e gruppi muscolari (anche più di uno) */
+function filterPanel(hq,on){
+  let dir=1;const sel=[];
+  hq.insertAdjacentHTML("afterend",`<div class="gfilter" style="display:grid;gap:8px"><button class="chip fbtn" id="fbtn">Filtra</button><div class="fpanel" id="fpanel" hidden><b class="meta">Ordina per</b><div class="qs"><button class="chip" data-s="1">A → Z</button><button class="chip" data-s="-1">Z → A</button></div><b class="meta">Gruppo muscolare</b><div class="qs">${grpBtns()}</div><button class="link" id="fclr">Azzera filtri</button></div></div>`);
+  const el=sheet.querySelector(".gfilter"),btn=el.querySelector("#fbtn"),pan=el.querySelector("#fpanel");
+  const sorts=el.querySelectorAll("[data-s]"),grps=el.querySelectorAll("[data-k]");
+  const paint=()=>{
+    sorts.forEach((x)=>{x.classList.toggle("si",+x.dataset.s===dir)});
+    grps.forEach((x)=>{x.classList.toggle("si",sel.indexOf(x.dataset.k)>=0)});
+    btn.textContent="Filtra"+(sel.length?` · ${sel.length}`:"");
+  };
+  btn.onclick=()=>{pan.hidden=!pan.hidden};
+  sorts.forEach((x)=>{x.onclick=()=>{dir=+x.dataset.s;paint();on()}});
+  grps.forEach((x)=>{x.onclick=()=>{const i=sel.indexOf(x.dataset.k);if(i<0)sel.push(x.dataset.k);else sel.splice(i,1);paint();on()}});
+  el.querySelector("#fclr").onclick=()=>{sel.length=0;dir=1;paint();on()};
+  paint();
+  return {el:el,groups:()=>sel,dir:()=>dir};
+}
 function pickModal(){
   const found=[];
   S.days.forEach((d)=>{if(d!==day())d.ex.forEach((r)=>allVariants(r).forEach((v)=>found.push({d:d,r:r,v:v,g:kindOf(v)})))});
   const [hq,hr]=searchPage("Recupera esercizio");
-  let g=null;
-  hq.insertAdjacentHTML("afterend",`<button class="chip" data-k="">Tutti gli esercizi</button><div class="qs">${GRP.map((x)=>`<button class="chip" data-k="${x[0]}">${x[1]}</button>`).join("")}</div>`);
-  const chips=sheet.querySelectorAll("[data-k]");
+  const gc=groupChips(hq,()=>{list()},null);
   function list(){
-    const q=nz(hq.value);
+    const g=gc.get(),q=nz(hq.value);
     if(g===null&&!q){hr.innerHTML='<div class="meta">Scegli la parte del corpo o cerca per nome.</div>';return}
     const rows=found.map((f,i)=>(!g||f.g===g)&&nz(f.v.name).includes(q)?recRow(i,f.v.name,f.r===f.v?f.d.name:`${f.d.name} · variante di ${f.r.name}`):"").join("");
     hr.innerHTML=rows?`<div style="display:grid;gap:8px">${rows}</div>`:'<div class="meta">Nessun esercizio trovato negli altri giorni.</div>';
     hr.querySelectorAll("[data-i]").forEach((b)=>{b.onclick=()=>{takeModal(found[b.dataset.i])}});
   }
-  chips.forEach((c)=>{c.onclick=()=>{g=c.dataset.k;chips.forEach((x)=>{x.classList.toggle("si",x===c)});list()}});
   hq.oninput=list;list();
 }
 function takeModal(f){
@@ -1178,15 +1222,16 @@ var h1=document.querySelector("header h1");h1.style.cursor="pointer";h1.onclick=
 var sb0=document.getElementById("sub");sb0.style.cursor="pointer";sb0.onclick=startModal;
 
 /* Storico completo: include sia gli esercizi principali sia le varianti effettivamente svolte */
-function allHistory(q){
+function allHistory(q,grp){
   const k=(s)=>String(s).toLowerCase().trim(),qq=k(q||""),groups={};
   S.days.forEach((d)=>{d.ex.forEach((root)=>{
     allVariants(root).forEach((e)=>{
       if(!e.h.length)return;
       if(qq&&k(e.name).indexOf(qq)<0)return;
+      if(grp&&grp.length&&grp.indexOf(kindOf(e))<0)return;
       const key=k(e.name);
       const g=groups[key]||(groups[key]={name:e.name,rows:[],cardio:(e.mode?e.mode==="cardio":kind(e.name)==="cardio")});
-      e.h.forEach((x)=>{g.rows.push({d:x.d,w:x.w,day:d.name})});
+      e.h.forEach((x)=>{g.rows.push({d:x.d,w:x.w,s:x.s,r:x.r,m:x.m,day:d.name})});
     });
   })});
   return Object.keys(groups).map((key)=>{const g=groups[key];g.rows.sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0);return g});
@@ -1201,6 +1246,23 @@ function andamentoModal(){
 }
 document.getElementById("andamento").onclick=andamentoModal;
 
+/* Grafico per giorno: peso/velocità (w), ripetizioni (r, somma delle serie fatte) o tempo (m, cardio) */
+function repsOf(x){
+  if(!x.s)return x.r;
+  const r=x.s.filter((s)=>!s.n&&s.r).map((s)=>s.r);
+  return r.length?r.reduce((a,b)=>a+b,0):null;
+}
+function chartRows(rows,mode){
+  return rows.map((x)=>({d:x.d,w:mode==="r"?repsOf(x):mode==="m"?x.m:x.w})).filter((p)=>p.w!=null&&!isNaN(p.w));
+}
+function cmToggle(c,mode,act){
+  return `<span class="qs">${[["w",c?"Velocità":"Peso"],[c?"m":"r",c?"Tempo":"Ripetizioni"]].map((x)=>`<button class="chip cm${mode===x[0]?" si":""}" ${act?'data-act="chartmode" ':""}data-cm="${x[0]}">${x[1]}</button>`).join("")}</span>`;
+}
+function chartBlock(rows,c,mode){
+  if(rows.length<2)return "";
+  const svg=lineChart(chartRows(rows,mode));
+  return cmToggle(c,mode,true)+(svg||'<div class="meta" style="margin-top:8px">Dati insufficienti per questo grafico.</div>');
+}
 function lineChart(rows){
   const seen={},P=[];
   rows.forEach((r)=>{const k=r.d+"|"+r.w;if(!seen[k]){seen[k]=1;P.push(r)}});
@@ -1233,21 +1295,27 @@ function searchPage(title){
 }
 function histModal(){
   const [hq,hr]=searchPage("Storico pesi");
+  const fl=filterPanel(hq,()=>{list()});
   function list(){
-    const gs=allHistory(hq.value);
+    const gs=allHistory(hq.value,fl.groups()).sort((a,b)=>fl.dir()*a.name.localeCompare(b.name,"it"));
     if(!gs.length){hr.innerHTML='<div class="meta" style="padding:10px 0">Nessun esercizio con registrazioni.</div>';return}
     hr.innerHTML=gs.map((g,i)=>`<button class="card" data-g="${i}" style="display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:8px;padding:12px;text-align:left;font:inherit;color:var(--tx)"><b>${esc(g.name)}</b><span class="meta">${g.rows.length} registrazioni</span></button>`).join("");
     hr.querySelectorAll("[data-g]").forEach((b)=>{b.onclick=()=>{detail(gs[+b.dataset.g])}});
   }
   function detail(g){
-    hq.style.display="none";
-    const u=g.cardio?" km/h":" kg";
-    const asc=g.rows.slice().reverse(),vals=asc.map((r)=>r.w),svg=lineChart(asc,u);
-    const mn=Math.min(...vals),mx=Math.max(...vals);
-    const chart=svg?svg+'<div class="meta">Min '+fmt(mn)+u+' · Max '+fmt(mx)+u+'</div>':'<div class="meta">Serve almeno una seconda registrazione per il grafico.</div>';
-    hr.innerHTML=`<button class="link" id="hback">‹ Tutti gli esercizi</button><div class="name" style="font-size:18px;margin-top:6px">${esc(g.name)}</div>${chart}<div class="hist" style="border-top:0">${g.rows.map((r)=>`<div><span>${showDate(r.d)} · ${esc(r.day)}</span><b>${fmt(r.w)}${u}</b></div>`).join("")}</div>`;
-    scrollCharts();
-    document.getElementById("hback").onclick=()=>{hq.style.display="";list()};
+    hq.style.display=fl.el.style.display="none";
+    const u=g.cardio?" km/h":" kg",asc=g.rows.slice().reverse();
+    let mode="w";
+    hr.innerHTML=`<button class="link" id="hback">‹ Tutti gli esercizi</button><div class="name" style="font-size:18px;margin-top:6px">${esc(g.name)}</div><div id="hchart"></div><div class="hist" style="border-top:0">${g.rows.map((r)=>`<div><span>${showDate(r.d)} · ${esc(r.day)}</span><b>${fmt(r.w)}${u}</b></div>`).join("")}</div>`;
+    const box=document.getElementById("hchart");
+    function paint(){
+      const pts=chartRows(asc,mode),svg=lineChart(pts),un=mode==="r"?" rip":mode==="m"?" min":u,vals=pts.map((p)=>p.w);
+      box.innerHTML=cmToggle(g.cardio,mode)+(svg?svg+'<div class="meta">Min '+fmt(Math.min(...vals))+un+' · Max '+fmt(Math.max(...vals))+un+'</div>':'<div class="meta" style="margin-top:8px">Serve almeno una seconda registrazione per il grafico.</div>');
+      box.querySelectorAll("[data-cm]").forEach((b)=>{b.onclick=()=>{mode=b.dataset.cm;paint()}});
+      scrollCharts();
+    }
+    paint();
+    document.getElementById("hback").onclick=()=>{hq.style.display=fl.el.style.display="";list()};
   }
   hq.oninput=list;list();
 }
@@ -1294,12 +1362,21 @@ function calModal(){
 }
 
 /* Peso corporeo */
-function bodyModal(){
+/* Esiste già un peso in quel giorno: aggiornarlo oppure aggiungerne uno nuovo */
+function bodyConfirm(old,r){
+  sheet.innerHTML=`<b class="mt">Peso già inserito</b><div class="meta">Per il ${showDate(old.d)} hai già segnato <b>${fmt(old.w)} kg</b>${old.t?` alle ${old.t}`:""}. Vuoi aggiornarlo a ${fmt(r.w)} kg oppure inserire un nuovo peso?</div><button class="btn" id="bc_up">Aggiorna il peso già inserito</button><button class="btn sec" id="bc_new">Aggiungi un nuovo peso</button><button class="btn sec" id="bc_c">Annulla</button>`;
+  document.getElementById("bc_up").onclick=()=>{old.w=r.w;if(r.t)old.t=r.t;else delete old.t;save();bodyModal()};
+  document.getElementById("bc_new").onclick=()=>{S.body.push(r);save();bodyModal()};
+  document.getElementById("bc_c").onclick=()=>{bodyModal(r)};
+}
+function bodyModal(draft){
+  const dr=draft&&draft.w!==undefined?draft:null;
   S.body=S.body||[];
-  sheet.innerHTML=`<b class="mt">Peso corporeo</b><div class="g2 c2"><label>Data<input type="date" id="b_d" value="${dkey(new Date())}"></label><label>Peso (kg)<input id="b_w" type="number" inputmode="decimal" step="0.1"></label></div><button class="btn" id="b_add">Salva peso</button><div class="meta" id="b_msg"></div><div id="bchart"></div><div id="blist"></div>`;
+  const key=(r)=>r.d+(r.t||"");
+  sheet.innerHTML=`<b class="mt">Peso corporeo</b><div class="g2 c2"><label>Data<input type="date" id="b_d" value="${dr?dr.d:dkey(new Date())}"></label><label>Ora<input type="time" id="b_t" value="${dr&&dr.t?dr.t:hhmm(Date.now())}"></label></div><label>Peso (kg)<input id="b_w" type="number" inputmode="decimal" step="0.1" value="${dr?dr.w:""}"></label><button class="btn" id="b_add">Salva peso</button><div class="meta" id="b_msg"></div><div id="bchart"></div><div id="blist"></div>`;
   modal.classList.add("show");
   function paint(){
-    const rows=S.body.slice().sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
+    const rows=S.body.slice().sort((a,b)=>key(a)<key(b)?-1:key(a)>key(b)?1:0);
     const wr=rows.filter((r)=>r.w);
     let ch;
     if(wr.length>1){
@@ -1308,7 +1385,7 @@ function bodyModal(){
     } else ch='<div class="meta" style="margin-top:10px">Salva almeno due pesi per vedere il grafico.</div>';
     document.getElementById("bchart").innerHTML=ch;scrollCharts();
     const list=document.getElementById("blist");
-    list.innerHTML=rows.slice().reverse().map((r)=>`<div class="hist" style="display:flex;justify-content:space-between;align-items:center"><span>${showDate(r.d)}</span><span><b>${fmt(r.w)} kg</b> <button class="chip" data-del="${rows.indexOf(r)}">✕</button></span></div>`).join("");
+    list.innerHTML=rows.slice().reverse().map((r)=>`<div class="hist" style="display:flex;justify-content:space-between;align-items:center"><span>${showDate(r.d)}${r.t?` · ${r.t}`:""}</span><span><b>${fmt(r.w)} kg</b> <button class="chip" data-del="${rows.indexOf(r)}">✕</button></span></div>`).join("");
     list.querySelectorAll("[data-del]").forEach((b)=>{b.onclick=()=>{
       if(b.dataset.s!=="1"){b.dataset.s="1";b.textContent="Conferma";return}
       const r=rows[+b.dataset.del];S.body=S.body.filter((x)=>x!==r);save();paint();
@@ -1318,7 +1395,10 @@ function bodyModal(){
     const w=parseFloat(String(document.getElementById("b_w").value).replace(",","."));
     if(isNaN(w)){document.getElementById("b_msg").textContent="Scrivi il peso in kg.";return}
     const d=document.getElementById("b_d").value||dkey(new Date());
-    S.body.push({d:d,w:w});save();
+    const t=document.getElementById("b_t").value,r={d:d,w:w};if(t)r.t=t;
+    const old=S.body.filter((x)=>x.d===d).sort((a,b)=>key(a)<key(b)?-1:1).pop();
+    if(old){bodyConfirm(old,r);return}
+    S.body.push(r);save();
     document.getElementById("b_w").value="";
     document.getElementById("b_msg").textContent="Peso salvato.";paint();
   };

@@ -161,3 +161,6 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 
 /* iPhone: sotto i 16px lo schermo si ingrandisce quando si tocca un campo */
 .sheet input,.sheet textarea{font-size:16px}
+.fbtn{justify-self:start;padding:8px 16px;font-size:15px;min-width:0;height:auto}.fpanel{display:grid;gap:10px;padding:12px;border-radius:14px;border:1px solid color-mix(in srgb,var(--tx) 14%,transparent);max-height:40vh;overflow:auto}.fpanel[hidden]{display:none}
+body.modal-open{position:fixed;left:0;right:0;width:100%;overflow:hidden}.modal,.sheet{overscroll-behavior:contain}
+.chip.cm{padding:6px 12px;font-size:13px;min-width:0;height:auto}.hist .qs{margin-bottom:2px}
