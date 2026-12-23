@@ -165,3 +165,4 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 body.modal-open{position:fixed;left:0;right:0;width:100%;overflow:hidden}.modal,.sheet{overscroll-behavior:contain}
 .chip.cm{padding:6px 12px;font-size:13px;min-width:0;height:auto}.hist .qs{margin-bottom:2px}
 .g2>*,.sheet>*{min-width:0}.sheet input{min-width:0;max-width:100%;box-sizing:border-box}.sheet{overflow-x:hidden}
+.sheet label{grid-template-columns:minmax(0,1fr)}.sheet input{width:100%}.sheet input[type=date],.sheet input[type=time]{-webkit-appearance:none;appearance:none;display:block;height:46px;line-height:normal;margin:0}
