@@ -389,7 +389,7 @@ function slideHtml(e,root,vIdx){
       info=`Ultimo: ${fmt(last.w)} ${u} · ${showDate(last.d)}`;
       if(prev){const df=Math.round((last.w-prev.w)*100)/100;if(df>0)info+=` <span class="up">▲ +${fmt(df)}</span>`;else if(df<0)info+=` <span class="down">▼ ${fmt(df)}</span>`;else info+=" ="}
     }
-    const hist=UI.hist[e.id]?`<div class="hist">${chartBlock(e.h.slice(-12),c,UI.cm[e.id]||"w")}${e.h.length?e.h.map((x,i)=>({x:x,i:i})).reverse().slice(0,15).map((o)=>{const x=o.x;return `<div data-act="hi" data-i="${o.i}"><span>${showDate(x.d)}${x.s?`<i class="meta" style="display:block;font-style:normal">${setsTxt(x)}</i>`:(x.m?`<i class="meta" style="display:block;font-style:normal">${x.m} min</i>`:'')}</span><b>${fmt(x.w)} ${u} ✎</b></div>`}).join("")+'<div class="meta">Tocca una riga per modificarla o eliminarla.</div>':'<div>Ancora nessun dato</div>'}</div>`:"";
+    const hist=UI.hist[e.id]?`<div class="hist">${chartBlock(e.h.slice(-12),c,UI.cm[e.id]||"w")}${e.h.length?e.h.map((x,i)=>({x:x,i:i})).reverse().slice(0,15).map((o)=>{const x=o.x;const ed=x.d===today();return `<div${ed?` data-act="hi" data-i="${o.i}"`:""}><span>${showDate(x.d)}${x.s?`<i class="meta" style="display:block;font-style:normal">${setsTxt(x)}</i>`:(x.m?`<i class="meta" style="display:block;font-style:normal">${x.m} min</i>`:'')}</span><b>${fmt(x.w)} ${u}${ed?" ✎":""}</b></div>`}).join("")+(e.h.some((x)=>x.d===today())?'<div class="meta">Tocca la riga di oggi per modificarla o eliminarla.</div>':''):'<div>Ancora nessun dato</div>'}</div>`:"";
     const fatto=last&&last.d===today();
     /* Serie saltate: X sul quadrato oggi, avviso nella nota la volta dopo */
     const sk=skippedOf(e),lk=!fatto&&last&&last.s?last.s.map((s,i)=>s.n?i:-1).filter((i)=>i>=0):[];
@@ -558,7 +558,7 @@ const ACT={
     UI.note[e.id]=true;refresh(e);const ta=sl.querySelector("textarea");if(ta)ta.focus();
   },
   iconpick:(e)=>{iconModal(e)},
-  hi:(e,b)=>{entryModal(e,+b.dataset.i)},
+  hi:(e,b)=>{const x=e.h[+b.dataset.i];if(x&&x.d===today())entryModal(e,+b.dataset.i)},
   mv:(e,b,c)=>{
     const d=day(),dir=+b.dataset.d,i=d.ex.indexOf(e),j=i+dir;
     if(i<0||j<0||j>=d.ex.length)return;
@@ -728,7 +728,7 @@ function entryModal(e,idx){
   const c=isC(e),u=c?"km/h":"kg",old=idx>=0?e.h[idx]:null;
   const pre=!c&&old&&!old.s,rows=old&&old.s?old.s:c?[{w:old?old.w:e.w,r:""}]:Array.apply(null,Array(e.sets||3)).map((_,i)=>({w:old?old.w:wAt(e,i),r:repAt(e,i)}));
   function rowHtml(r,i){return `<div class="setrow"><span class="meta">${c?'Valore':`Serie ${i+1}`}</span><input data-sw type="number" inputmode="decimal" step="0.5" value="${r.w}" aria-label="${u}">${c?'':`<input data-sr type="number" inputmode="numeric" value="${r.r||""}" placeholder="rip" aria-label="Ripetizioni"><button type="button" class="chip${r.n?' si':''}" data-nf aria-label="Serie non fatta">✗</button>`}</div>`}
-  sheet.innerHTML=`<b class="mt">Modifica registrazione · ${esc(e.name)}</b><label>Data<input type="date" id="en_d" value="${old?old.d:today()}"></label><div class="meta">${c?'Velocità (km/h).':`Peso (kg) e ripetizioni di ogni serie. Nel grafico conta il peso più alto. ✗ = serie non fatta.${pre?` Qui vedi le serie e le ripetizioni della scheda (${e.sets||3} × ${repsTxt(e)}): correggi quelle che erano diverse.`:''}`}</div><div id="en_rows" style="display:grid;gap:8px">${rows.map(rowHtml).join("")}</div>${c?'':'<button class="chip" id="en_add" style="justify-self:start">+ Serie</button>'}<div class="meta" id="en_msg"></div><div class="row"><button class="btn sec fx" id="en_c">Annulla</button><button class="btn fx" id="en_ok">Salva</button></div>${old?'<button class="btn del" id="en_del">Elimina registrazione</button>':''}`;
+  sheet.innerHTML=`<b class="mt">Modifica registrazione · ${esc(e.name)}</b><label>Data<input type="date" id="en_d" value="${old?old.d:today()}" disabled></label><div class="meta">${c?'Velocità (km/h).':`Peso (kg) e ripetizioni di ogni serie. Nel grafico conta il peso più alto. ✗ = serie non fatta.${pre?` Qui vedi le serie e le ripetizioni della scheda (${e.sets||3} × ${repsTxt(e)}): correggi quelle che erano diverse.`:''}`}</div><div id="en_rows" style="display:grid;gap:8px">${rows.map(rowHtml).join("")}</div>${c?'':'<button class="chip" id="en_add" style="justify-self:start">+ Serie</button>'}<div class="meta" id="en_msg"></div><div class="row"><button class="btn sec fx" id="en_c">Annulla</button><button class="btn fx" id="en_ok">Salva</button></div>${old?'<button class="btn del" id="en_del">Elimina registrazione</button>':''}`;
   modal.classList.add("show");
   const ad=document.getElementById("en_add");
   if(ad)ad.onclick=()=>{

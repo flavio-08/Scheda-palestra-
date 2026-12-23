@@ -1,4 +1,4 @@
-const CACHE='la-mia-scheda-pwa-v46',INDEX='./index.html',SHELL=[INDEX,'./style.css','./app.js','./manifest.webmanifest','./icon-512.png'];
+const CACHE='la-mia-scheda-pwa-v47',INDEX='./index.html',SHELL=[INDEX,'./style.css','./app.js','./manifest.webmanifest','./icon-512.png'];
 const isCode=r=>r.mode==='navigate'||/\.(js|css)$/.test(new URL(r.url).pathname);
 // addAll è tutto o niente: se un file non arriva, la cache non viene modificata
 const refresh=c=>c.addAll(SHELL.map(u=>new Request(u,{cache:'reload'})));
